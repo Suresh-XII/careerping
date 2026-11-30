@@ -14,6 +14,7 @@ export const Navbar: React.FC = () => {
     { label: 'Internships', path: '/category/internships' },
     { label: 'Govt Jobs', path: '/category/government-jobs' },
     { label: 'Work From Home', path: '/category/work-from-home' },
+    { label: 'Career Guidance', path: '/guidance' },
     { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' },
   ];

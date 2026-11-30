@@ -11,16 +11,29 @@ export interface AdminProfile {
  * Normalizes and sanitizes known outdated/legacy URLs in job data
  */
 export const sanitizeJobData = (job: Job): Job => {
+  let slug = job.slug;
+  if (!slug || slug.length > 70) {
+    slug = `${job.company || ''}-${job.title || ''}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 50);
+    if (!slug) slug = `job-${(job.id || '').slice(0, 8)}`;
+  }
+
+  let apply_url = job.apply_url;
   if (
     job.apply_url === 'https://www.google.com/about/careers/applications/jobs/results/cyber-intern-in' ||
     (job.slug === 'google-cybersecurity-intern' && (!job.apply_url || job.apply_url.includes('cyber-intern-in')))
   ) {
-    return {
-      ...job,
-      apply_url: 'https://www.google.com/about/careers/applications/jobs/results/91436104816698054-software-engineering-intern-phd-summer-2027?q=intern&hl=en'
-    };
+    apply_url = 'https://www.google.com/about/careers/applications/jobs/results/91436104816698054-software-engineering-intern-phd-summer-2027?q=intern&hl=en';
   }
-  return job;
+
+  return {
+    ...job,
+    slug,
+    apply_url
+  };
 };
 
 /**

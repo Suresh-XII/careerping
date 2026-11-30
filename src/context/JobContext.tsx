@@ -76,14 +76,28 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (isAdmin) {
         const { data } = await fetchAdminJobsFromSupabase();
         if (data && data.length > 0) {
-          setJobs(data);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          const merged = [...data];
+          for (const initJob of INITIAL_JOBS) {
+            if (!merged.some(j => j.slug === initJob.slug || j.id === initJob.id)) {
+              merged.push(initJob);
+            }
+          }
+          const sanitized = merged.map(sanitizeJobData);
+          setJobs(sanitized);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
         }
       } else {
         const { data } = await fetchPublicJobsFromSupabase();
         if (data && data.length > 0) {
-          setJobs(data);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          const merged = [...data];
+          for (const initJob of INITIAL_JOBS) {
+            if (!merged.some(j => j.slug === initJob.slug || j.id === initJob.id)) {
+              merged.push(initJob);
+            }
+          }
+          const sanitized = merged.map(sanitizeJobData);
+          setJobs(sanitized);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
         }
       }
     } catch (e) {
@@ -204,6 +218,7 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
     }
+    finalSlug = finalSlug.slice(0, 50).replace(/-+$/, '');
 
     const existingSlug = jobs.find(j => j.slug === finalSlug);
     if (existingSlug) {
