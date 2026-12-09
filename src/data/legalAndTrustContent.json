@@ -59,7 +59,7 @@
         "heading": "1. Strict Zero-Resume & Minimal Data Architecture",
         "paragraphs": [
           "Careerping (accessible at https://careerping.live/) operates on a strict privacy-preserving architecture designed specifically for Indian job seekers. We do NOT collect, store, process, or sell candidate resumes, curricula vitae (CVs), government identity numbers (such as Aadhaar or PAN), academic transcripts, date of birth records, or telephone numbers on our servers.",
-          "When you use our Contact & Editorial Support page (https://careerping.live/contact/), only the fields you voluntarily submit (name, email address, inquiry category, subject, and message) are stored securely in our encrypted database solely to respond to your support ticket or link correction request."
+          "When you raise a complaint or submit a request via our Contact & Support portal (https://careerping.live/contact/), only the fields you voluntarily submit (name, complaint category, subject, and message) are stored securely solely to review and resolve your ticket. You are never required to provide an email address or phone number to submit a complaint on Careerping."
         ]
       },
       {
@@ -84,7 +84,7 @@
         "heading": "4. Hosting Infrastructure, Local Storage & Consent Rights (DPDP Act 2023 & GDPR)",
         "paragraphs": [
           "Careerping is delivered globally via static edge hosting on GitHub Pages and retrieves public verified job bulletins from Supabase cloud databases. Your web browser may store non-sensitive interface state (such as recently cached job listings to reduce load latency) inside local browser storage, which never contains your personal identity unless you authenticate into a restricted administrative account.",
-          "In alignment with India's Digital Personal Data Protection (DPDP) Act, 2023, as well as the European Economic Area (EEA) and UK General Data Protection Regulation (GDPR) frameworks, visitors from regulated jurisdictions receive transparent notice and consent controls prior to personalized ad storage. You may request deletion or inspection of any voluntary support correspondence you sent to us by contacting editorial@careerping.live."
+          "In alignment with India's Digital Personal Data Protection (DPDP) Act, 2023, as well as the European Economic Area (EEA) and UK General Data Protection Regulation (GDPR) frameworks, visitors from regulated jurisdictions receive transparent notice and consent controls prior to personalized ad storage. You may request deletion or inspection of any voluntary support submission directly through our Website Support & Complaint Portal (https://careerping.live/contact/)."
         ]
       },
       {
@@ -119,7 +119,7 @@
         "heading": "3. Nominative Trademark Use & Employer Takedown / Correction Workflow",
         "paragraphs": [
           "All company names, product marks, and corporate trademarks referenced across Careerping remain the exclusive property of their respective owners. Their usage on Careerping is strictly nominative and descriptive to accurately inform prospective applicants which organization issued the public hiring announcement.",
-          "Original editorial career roadmaps, selection analysis sections, structured HTML layouts, and study guides authored by Careerping Research & Verification Desk may not be scraped, republished verbatim, or redistributed commercially without prior written consent. Authorized employer HR representatives requesting immediate modification or removal of a listing may contact editorial@careerping.live or submit a priority notice via https://careerping.live/contact/ for resolution within 24–48 business hours."
+          "Original editorial career roadmaps, selection analysis sections, structured HTML layouts, and study guides authored by Careerping Research & Verification Desk may not be scraped, republished verbatim, or redistributed commercially without prior written consent. Authorized employer HR representatives requesting immediate modification or removal of a listing may submit a priority notice directly via our Website Support Portal (https://careerping.live/contact/) for resolution within 24–48 business hours."
         ]
       },
       {
@@ -181,22 +181,22 @@
       {
         "heading": "5. Reporting Broken Links, Corrections & Cybercrime Escalation",
         "paragraphs": [
-          "If you discover an expired official requisition link, inaccurate qualification note, or suspect any entity is misusing Careerping's name, report the incident immediately through https://careerping.live/contact/ or email verify@careerping.live. Verified employer representatives seeking corrections or takedowns receive priority updates within 24 business hours. If you have experienced financial recruitment fraud or unauthorized impersonation in India, preserve payment screenshots and email headers and file an official complaint immediately at the National Cyber Crime Reporting Portal (https://cybercrime.gov.in) or call helpline 1930."
+          "If you discover an expired official requisition link, inaccurate qualification note, or suspect any entity is misusing Careerping's name, report the complaint immediately through our Website Support Portal at https://careerping.live/contact/ (no email address or phone number required). Verified employer representatives seeking corrections or takedowns receive priority updates within 24 business hours. If you have experienced financial recruitment fraud or unauthorized impersonation in India, preserve evidence and file an official complaint immediately at the National Cyber Crime Reporting Portal (https://cybercrime.gov.in)."
         ]
       }
     ]
   },
   "contact": {
-    "title": "Contact Careerping - Editorial Support & Employer Verification",
-    "description": "Contact the Careerping Research & Verification Desk in Bengaluru for broken link reports, expired vacancy removals, employer corrections, or editorial feedback.",
-    "operatingLocation": "Bengaluru, Karnataka, India (Digital Editorial & Research Operations)",
-    "editorialEmail": "editorial@careerping.live",
-    "verificationEmail": "verify@careerping.live",
-    "sla": "24 to 48 Business Hours (Monday – Friday, 10:00 AM – 6:00 PM IST)",
+    "title": "Contact Careerping - Raise a Complaint or Support Request Online",
+    "description": "Raise complaints, report broken or closed job links, request employer listing removals, or send editorial feedback directly on Careerping without needing to provide an email or phone number.",
+    "operatingLocation": "Bengaluru, Karnataka, India (Digital Editorial & Verification Operations)",
+    "supportChannel": "Website Complaint & Support Portal Only (No email or phone number required)",
+    "sla": "24 to 48 Business Hours Review Cycle",
     "guidelines": [
-      "Broken or Closed Job Links: Include the Careerping URL (e.g. careerping.live/role-slug/) so our desk can archive and de-index closed portals immediately.",
-      "Official Employer Corrections & Removals: Representatives messaging from a verified corporate email domain receive priority updates within 24 hours.",
-      "Zero Resume Submissions: Please do NOT attach or paste resumes, Aadhaar/PAN numbers, or bank details in support messages—Careerping does not forward candidate applications to employers."
+      "No Email or Phone Required: All complaints, broken-link reports, and correction notices can be raised directly through this website form without sharing personal contact numbers or email addresses.",
+      "Broken or Closed Job Links: Include the Careerping page URL (e.g. careerping.live/role-slug/) so our desk can review and archive closed portals promptly.",
+      "Official Employer Corrections & Removals: Representatives requesting removal or edits to an active listing receive priority moderation within 24–48 business hours.",
+      "Zero Resume Submissions: Please do NOT paste resumes, Aadhaar/PAN numbers, or financial details into complaint descriptions."
     ]
   }
 }

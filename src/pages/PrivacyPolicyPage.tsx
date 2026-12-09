@@ -53,14 +53,11 @@ export const PrivacyPolicyPage: React.FC = () => {
         <section className="pt-4 border-t border-slate-100 space-y-2">
           <h2 className="text-base font-bold text-navy-800">6. Privacy &amp; Consent Contact</h2>
           <p>
-            For data access, correction, or privacy inquiries, email{' '}
-            <a href="mailto:editorial@careerping.live" className="text-teal-700 font-semibold underline">
-              editorial@careerping.live
-            </a>{' '}
-            or submit a request via our{' '}
+            For data access, correction, or privacy complaints, submit a ticket directly on our{' '}
             <Link to="/contact/" className="text-teal-700 font-semibold underline">
-              Contact &amp; Verification Support page
-            </Link>.
+              Contact &amp; Complaint Support Portal
+            </Link>
+            . No email address or phone number is required to raise a complaint or request via our website.
           </p>
         </section>
       </div>

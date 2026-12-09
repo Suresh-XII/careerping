@@ -114,6 +114,13 @@ describe('Phase 2 & 6: Static Pre-Rendering, Canonicals, Sitemap & Editorial Dep
     const privacyHtml = fs.readFileSync(path.join(distDir, 'privacy-policy', 'index.html'), 'utf-8');
     expect(privacyHtml).toContain('adssettings.google.com');
     expect(privacyHtml).toContain('aboutads.info/choices/');
+
+    for (const page of ['index.html', 'about/index.html', 'privacy-policy/index.html', 'terms/index.html', 'disclaimer/index.html', 'contact/index.html']) {
+      const content = fs.readFileSync(path.join(distDir, page), 'utf-8');
+      expect(content).not.toContain('editorial@careerping.live');
+      expect(content).not.toContain('verify@careerping.live');
+      expect(content).not.toContain('mailto:');
+    }
   });
 
   it('ensures every sitemap URL has >500 static HTML words and 404/admin/anti-fraud carry noindex', () => {

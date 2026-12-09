@@ -764,7 +764,7 @@ function generateLegalPagesData() {
           .join('')}
         <section>
           <h2 style="font-size:18px;font-weight:700;color:#0F172A;">6. Privacy &amp; Consent Contact</h2>
-          <p style="font-size:14px;color:#334155;">Contact <a href="mailto:editorial@careerping.live" style="color:#0F9D91;">editorial@careerping.live</a> or submit via <a href="${CUSTOM_DOMAIN}/contact/" style="color:#0F9D91;">${CUSTOM_DOMAIN}/contact/</a>.</p>
+          <p style="font-size:14px;color:#334155;">Raise privacy requests or complaints directly through our online support portal at <a href="${CUSTOM_DOMAIN}/contact/" style="color:#0F9D91;">${CUSTOM_DOMAIN}/contact/</a> (no email or phone number required).</p>
         </section>
       </div>
     </article>
@@ -820,12 +820,11 @@ function generateLegalPagesData() {
   const contactHtml = `
     ${renderSiteNavHeader()}
     <article style="font-family:Inter,system-ui,sans-serif;max-width:860px;margin:30px auto;padding:24px;color:#1E293B;line-height:1.7;">
-      <h1 style="font-size:32px;font-weight:800;color:#0F172A;margin-bottom:10px;">Contact Careerping</h1>
+      <h1 style="font-size:32px;font-weight:800;color:#0F172A;margin-bottom:10px;">Raise a Complaint or Support Request</h1>
       <p style="font-size:15px;color:#475569;margin-bottom:24px;">${escapeHtml(contact.description)}</p>
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:24px;">
-        <p><strong>Editorial &amp; Corrections:</strong> ${escapeHtml(contact.editorialEmail)}</p>
-        <p><strong>Employer Verification &amp; Takedowns:</strong> ${escapeHtml(contact.verificationEmail)}</p>
-        <p><strong>Response SLA:</strong> ${escapeHtml(contact.sla)}</p>
+        <p><strong>Support Channel:</strong> ${escapeHtml(contact.supportChannel)}</p>
+        <p><strong>Review SLA:</strong> ${escapeHtml(contact.sla)}</p>
         <p><strong>Operations Base:</strong> ${escapeHtml(contact.operatingLocation)}</p>
         <ul>${contact.guidelines.map((g) => `<li>${escapeHtml(g)}</li>`).join('')}</ul>
       </div>
@@ -954,7 +953,11 @@ async function runStaticGeneration() {
       '@type': 'Organization',
       name: 'Careerping',
       url: `${CUSTOM_DOMAIN}/`,
-      email: 'editorial@careerping.live',
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        url: `${CUSTOM_DOMAIN}/contact/`
+      },
       location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressRegion: 'Karnataka', addressCountry: 'IN' } }
     })}</script>
   `;

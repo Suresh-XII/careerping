@@ -11,10 +11,22 @@ export interface AdminProfile {
 
 export interface ContactSubmissionPayload {
   name: string;
-  email: string;
+  email?: string;
   subject: string;
   inquiry_type: string;
   message: string;
+}
+
+export interface ContactMessageRecord {
+  id: string;
+  reference_id: string;
+  name: string;
+  email?: string | null;
+  subject: string;
+  inquiry_type: string;
+  message: string;
+  status: 'new' | 'reviewed' | 'resolved';
+  created_at: string;
 }
 
 /**
@@ -252,22 +264,30 @@ export const submitContactMessageToSupabase = async (
     return {
       success: false,
       referenceId,
-      error: 'Direct form backend is not configured. Please email editorial@careerping.live directly.'
+      error: 'Support ticket queue is temporarily unavailable. Please try again shortly.'
     };
   }
 
   try {
-    const { error } = await supabase.from('contact_messages').insert([
-      {
-        reference_id: referenceId,
-        name: payload.name.trim(),
-        email: payload.email.trim(),
-        subject: payload.subject.trim(),
-        inquiry_type: payload.inquiry_type,
-        message: payload.message.trim(),
-        status: 'new'
-      }
-    ]);
+    const baseRow = {
+      reference_id: referenceId,
+      name: payload.name.trim(),
+      email: payload.email?.trim() || null,
+      subject: payload.subject.trim(),
+      inquiry_type: payload.inquiry_type,
+      message: payload.message.trim(),
+      status: 'new'
+    };
+
+    let { error } = await supabase.from('contact_messages').insert([baseRow]);
+
+    // Compatibility retry if DB schema still has legacy email NOT NULL / regex check constraint
+    if (error && (error.code === '23502' || error.code === '23514') && !payload.email?.trim()) {
+      const retry = await supabase.from('contact_messages').insert([
+        { ...baseRow, email: 'web-complaint@portal.invalid' }
+      ]);
+      error = retry.error;
+    }
 
     if (error) {
       return { success: false, referenceId, error: error.message };
@@ -275,7 +295,48 @@ export const submitContactMessageToSupabase = async (
 
     return { success: true, referenceId, error: null };
   } catch (err: any) {
-    return { success: false, referenceId, error: err.message || 'Failed to submit inquiry' };
+    return { success: false, referenceId, error: err.message || 'Failed to submit complaint' };
+  }
+};
+
+export const fetchContactMessagesFromSupabase = async (): Promise<{
+  data: ContactMessageRecord[];
+  error: string | null;
+  missingTable?: boolean;
+}> => {
+  if (!isSupabaseConfigured) {
+    return { data: [], error: 'Supabase credentials not configured' };
+  }
+  try {
+    const { data, error } = await supabase
+      .from('contact_messages')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      const missingTable = error.code === '42P01' || error.code === 'PGRST205';
+      return { data: [], error: error.message, missingTable };
+    }
+    return { data: (data as ContactMessageRecord[]) || [], error: null };
+  } catch (err: any) {
+    return { data: [], error: err.message || 'Unable to load complaints inbox' };
+  }
+};
+
+export const updateContactMessageStatusInSupabase = async (
+  id: string,
+  status: 'new' | 'reviewed' | 'resolved'
+): Promise<{ success: boolean; error: string | null }> => {
+  if (!isSupabaseConfigured) return { success: false, error: 'Supabase not configured' };
+  try {
+    const { error } = await supabase
+      .from('contact_messages')
+      .update({ status })
+      .eq('id', id);
+    if (error) return { success: false, error: error.message };
+    return { success: true, error: null };
+  } catch (err: any) {
+    return { success: false, error: err.message };
   }
 };
 

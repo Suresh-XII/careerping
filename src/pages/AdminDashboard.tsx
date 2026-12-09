@@ -17,11 +17,17 @@ import {
   FolderCheck, 
   Layers, 
   Lock,
-  Wrench
+  Wrench,
+  MessageSquare
 } from 'lucide-react';
 import { useJobs } from '../context/JobContext';
 import { Job, JobStatus, JobCategory } from '../types/job';
 import { SEOHead } from '../components/SEOHead';
+import {
+  ContactMessageRecord,
+  fetchContactMessagesFromSupabase,
+  updateContactMessageStatusInSupabase
+} from '../services/supabaseService';
 import {
   generateJobArticleWithAI,
   needsLegacyEditorialUpgrade,
@@ -52,7 +58,7 @@ export const AdminDashboard: React.FC = () => {
   } = useJobs();
 
   // Navigation tab inside admin
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'add' | 'all' | 'published'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'add' | 'all' | 'published' | 'complaints'>('dashboard');
 
   // Login form state for mock admin
   const [loginEmail, setLoginEmail] = useState('');
@@ -77,6 +83,8 @@ export const AdminDashboard: React.FC = () => {
   const [isRunningAutoFix, setIsRunningAutoFix] = useState(false);
   const [autoFixReport, setAutoFixReport] = useState('');
   const [auditFlaggedSlugs, setAuditFlaggedSlugs] = useState<string[]>([]);
+  const [complaints, setComplaints] = useState<ContactMessageRecord[]>([]);
+  const [complaintsMissingTable, setComplaintsMissingTable] = useState(false);
   const [validationError, setValidationError] = useState('');
 
   useEffect(() => {
@@ -91,7 +99,25 @@ export const AdminDashboard: React.FC = () => {
       .catch(() => {
         // Optional build audit artifact; silently ignore when unavailable in local dev
       });
+
+    fetchContactMessagesFromSupabase().then((res) => {
+      if (res.missingTable) {
+        setComplaintsMissingTable(true);
+      } else {
+        setComplaintsMissingTable(false);
+        setComplaints(res.data);
+      }
+    });
   }, [currentUser]);
+
+  const newComplaintsCount = complaints.filter((c) => c.status === 'new').length;
+
+  const handleComplaintStatusChange = async (id: string, nextStatus: 'reviewed' | 'resolved') => {
+    const res = await updateContactMessageStatusInSupabase(id, nextStatus);
+    if (res.success) {
+      setComplaints((prev) => prev.map((c) => (c.id === id ? { ...c, status: nextStatus } : c)));
+    }
+  };
   const [verifiedAggregatorException, setVerifiedAggregatorException] = useState(false);
 
   // Form State (intentionally unpopulated so no misleading defaults leak)
@@ -494,7 +520,7 @@ export const AdminDashboard: React.FC = () => {
                 type="email"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="admin@careerping.live"
+                placeholder="Enter administrator email"
                 required
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800"
               />
@@ -616,6 +642,20 @@ export const AdminDashboard: React.FC = () => {
                 </div>
                 <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
                   {publishedCount}
+                </span>
+              </button>
+
+              <button
+                onClick={() => { setActiveTab('complaints'); setEditingJob(null); }}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${
+                  activeTab === 'complaints' ? 'bg-navy-700 text-white' : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <MessageSquare className="w-4 h-4 text-teal-400" /> Website Complaints
+                </div>
+                <span className="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">
+                  {newComplaintsCount}
                 </span>
               </button>
             </div>
@@ -1284,6 +1324,81 @@ export const AdminDashboard: React.FC = () => {
                     </tbody>
                   </table>
                 </div>
+              </div>
+            )}
+
+            {/* VIEW 4: WEBSITE COMPLAINTS & SUPPORT INBOX */}
+            {activeTab === 'complaints' && (
+              <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-4">
+                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-navy-800">Website Complaints &amp; Support Inbox</h2>
+                    <p className="text-xs text-slate-500">
+                      Tickets submitted directly via careerping.live/contact/ (no email or phone required from users).
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">
+                    {complaints.length} Total
+                  </span>
+                </div>
+
+                {complaintsMissingTable ? (
+                  <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+                    <p className="font-bold">Complaints table is not initialized in Supabase yet.</p>
+                    <p>Run the SQL migration file <code>supabase/migrations/20261209000001_create_contact_messages.sql</code> once in Supabase SQL Editor to receive live complaints directly in this inbox.</p>
+                  </div>
+                ) : complaints.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-400">
+                    No website complaints or broken-link tickets yet.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {complaints.map((item) => (
+                      <div key={item.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[11px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded">
+                              {item.reference_id}
+                            </span>
+                            <span className="text-xs font-bold text-navy-800">{item.inquiry_type}</span>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            item.status === 'resolved'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : item.status === 'reviewed'
+                              ? 'bg-sky-50 text-sky-700'
+                              : 'bg-amber-50 text-amber-700'
+                          }`}>
+                            {item.status}
+                          </span>
+                        </div>
+                        <p className="text-sm font-bold text-slate-800">{item.subject}</p>
+                        <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{item.message}</p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-[11px] text-slate-500">
+                          <span>Submitted by: <strong>{item.name}</strong> • {new Date(item.created_at).toLocaleString()}</span>
+                          <div className="flex items-center gap-2">
+                            {item.status === 'new' && (
+                              <button
+                                onClick={() => handleComplaintStatusChange(item.id, 'reviewed')}
+                                className="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-100"
+                              >
+                                Mark Reviewed
+                              </button>
+                            )}
+                            {item.status !== 'resolved' && (
+                              <button
+                                onClick={() => handleComplaintStatusChange(item.id, 'resolved')}
+                                className="px-2.5 py-1 rounded bg-teal-600 text-white font-bold hover:bg-teal-700"
+                              >
+                                Mark Resolved
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </main>

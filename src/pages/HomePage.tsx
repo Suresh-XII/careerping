@@ -78,7 +78,11 @@ export const HomePage: React.FC = () => {
     '@type': 'Organization',
     name: 'Careerping',
     url: `${CUSTOM_DOMAIN}/`,
-    email: 'editorial@careerping.live',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      url: `${CUSTOM_DOMAIN}/contact/`
+    },
     areaServed: 'IN',
     location: {
       '@type': 'Place',
