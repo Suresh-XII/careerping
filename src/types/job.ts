@@ -36,6 +36,7 @@ export interface Job {
   updated_at: string;
   last_verified_at: string;
   featured?: boolean;
+  verified_by?: string;
 }
 
 export interface JobFilterParams {

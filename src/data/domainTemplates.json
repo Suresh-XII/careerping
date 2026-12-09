@@ -1,0 +1,400 @@
+{
+  "cybersecurity": {
+    "domainLabel": "Cybersecurity & Security Operations",
+    "roleContext": "Roles in enterprise security operations, incident triage, identity access governance, and vulnerability management focus heavily on real-time threat detection, log correlation, network protocol decoding, and disciplined incident containment.",
+    "preparationTopics": [
+      "Networking Foundations: OSI layers 1–7, TCP 3-way handshake, TCP flags (SYN, ACK, FIN, RST, PSH, URG), DNS record types and tunneling detection, and HTTP/HTTPS status codes and TLS handshakes.",
+      "Log Investigation & Windows Security Event IDs: Event IDs 4624/4625 (logon success/failure), 4688 (process creation), 4720 (account creation), 1102 (audit log cleared), and Linux /var/log/auth.log triage.",
+      "SIEM & EDR Workflows: Writing detection/search queries in Splunk (SPL), Microsoft Sentinel (KQL), or Elastic (EQL), and triaging endpoint process trees in CrowdStrike, SentinelOne, or Defender.",
+      "Threat Frameworks: MITRE ATT&CK Tactics & Techniques (Initial Access, Persistence, Credential Dumping, Lateral Movement), OWASP Top 10 web vulnerabilities, and phishing header forensics (SPF, DKIM, DMARC)."
+    ],
+    "resumeKeywords": [
+      "SIEM Monitoring",
+      "Incident Triage",
+      "MITRE ATT&CK",
+      "TCP/IP & Wireshark",
+      "Windows Event Logs",
+      "EDR Telemetry",
+      "Phishing Forensics",
+      "OWASP Top 10"
+    ],
+    "sampleQuestions": [
+      {
+        "q": "How would you investigate a high-severity alert showing outbound traffic on a non-standard port from an internal workstation?",
+        "guidance": "Walk through verifying false positives first: inspect the process binary hash and parent process in EDR, check DNS/proxy logs for domain age or C2 indicators, verify user activity, isolate the host if malicious, and document root cause."
+      },
+      {
+        "q": "Explain the difference between an IDS, IPS, and Next-Generation Firewall (NGFW) in enterprise defense.",
+        "guidance": "Contrast passive signature/anomaly detection (IDS) vs inline blocking (IPS) vs application-layer deep packet inspection and SSL/TLS decryption policies in NGFWs."
+      }
+    ],
+    "responsibilities": [
+      "Monitor and triage security alerts across SIEM (Splunk, Microsoft Sentinel, QRadar) and EDR telemetry dashboards.",
+      "Analyze suspicious endpoint behaviors, phishing email headers (SPF/DKIM/DMARC), and anomalous authentication patterns.",
+      "Perform packet capture (PCAP) inspection and correlate firewall, proxy, and DNS logs to isolate true threats from false positives.",
+      "Document verified security incidents in ticketing systems with detailed forensic timelines and escalate Tier-2/Tier-3 cases.",
+      "Maintain threat detection playbooks, update IOC watchlists, and support vulnerability remediation tracking with IT teams."
+    ],
+    "skills": [
+      "SIEM (Splunk / Sentinel)",
+      "TCP/IP & OSI Protocols",
+      "Wireshark Log Analysis",
+      "Incident Response",
+      "Windows Event Logs & Linux",
+      "MITRE ATT&CK Framework",
+      "Python / PowerShell Scripting"
+    ],
+    "selectionProcess": [
+      "Round 1: Online Technical & Networking Assessment (TCP/IP, Security Fundamentals, Scenario MCQs)",
+      "Round 2: Technical Interview — SOC Triage, Log Correlation & Incident Investigation Scenarios",
+      "Round 3: Managerial & Shift Readiness / Behavioral Evaluation"
+    ]
+  },
+  "it-support": {
+    "domainLabel": "IT Infrastructure, Service Desk & Technical Support",
+    "roleContext": "IT infrastructure monitoring, service desk, access control, and system administration teams keep enterprise networks, endpoints, Active Directory identities, and cloud ticketing SLAs operating reliably across 24x7 global shifts.",
+    "preparationTopics": [
+      "ITSM & ITIL Workflows: Incident vs Service Request vs Problem Management, SLA prioritization matrices (P1–P4), root-cause documentation, and ServiceNow / Jira Service Management workflows.",
+      "Identity & Endpoint Troubleshooting: Active Directory user/group policies, password resets, MFA lockouts, Windows Registry diagnostics, Group Policy (gpupdate), and remote desktop triage.",
+      "Network Connectivity Diagnostics: Diagnosing latency, packet loss, VPN dropouts, DHCP lease conflicts, and DNS resolution failures using ping, tracert/traceroute, nslookup, netstat, and ipconfig/ifconfig.",
+      "L1 Server & Hardware Monitoring: CPU/RAM/disk utilization thresholds, automated alert acknowledgments, hardware access/badge provisioning, and structured escalation runbooks."
+    ],
+    "resumeKeywords": [
+      "ITIL Framework",
+      "ServiceNow / ITSM",
+      "Active Directory",
+      "L1/L2 Troubleshooting",
+      "TCP/IP & DNS",
+      "SLA Adherence",
+      "Windows & Linux Admin",
+      "Root Cause Analysis"
+    ],
+    "sampleQuestions": [
+      {
+        "q": "An employee reports they cannot access an internal portal over corporate VPN even though their internet works. How do you isolate the issue?",
+        "guidance": "Check VPN client authentication status, verify assigned tunnel IP/DNS servers via ipconfig & nslookup, test port reachability, inspect firewall/proxy settings, and escalate with exact diagnostic logs."
+      },
+      {
+        "q": "How do you distinguish an Incident from a Problem in ITIL service management?",
+        "guidance": "An Incident is an unplanned interruption requiring rapid service restoration; a Problem represents the underlying recurring root cause across one or more incidents."
+      }
+    ],
+    "responsibilities": [
+      "Monitor enterprise servers, network links, and critical infrastructure alerts across monitoring dashboards under strict SLAs.",
+      "Provide responsive L1/L2 technical diagnostics via enterprise ticketing tools, telephone, and remote desktop utilities.",
+      "Troubleshoot OS failures, Active Directory / identity provisioning, VPN connectivity issues, and endpoint security compliance.",
+      "Follow standard operating procedures (SOPs) to log incident root causes, resolution steps, and knowledge base updates.",
+      "Escalate unresolved hardware, storage, or core network faults cleanly to L2/L3 infrastructure engineering teams."
+    ],
+    "skills": [
+      "ITIL & ServiceNow ITSM",
+      "Active Directory & Identity Access",
+      "Windows & Linux Troubleshooting",
+      "TCP/IP, DNS & VPN Diagnostics",
+      "Infrastructure Monitoring Tools",
+      "Customer Communication & SLA Management"
+    ],
+    "selectionProcess": [
+      "Round 1: Verbal Communication, Logical Aptitude & Basic IT Troubleshooting Screening",
+      "Round 2: Technical Support Interview (Networking Basics, OS Diagnostics, ITIL Scenarios)",
+      "Round 3: Rotational Shift Alignment & HR Discussion"
+    ]
+  },
+  "data-ai": {
+    "domainLabel": "Data Engineering, Analytics & AI Systems",
+    "roleContext": "Enterprise data engineering and applied AI teams build distributed ETL/ELT pipelines, lakehouse architectures, vector search integrations, and reliable data transformation workflows across cloud infrastructure.",
+    "preparationTopics": [
+      "Distributed Data Processing: Apache Spark architecture (RDDs, DataFrames, Catalyst optimizer), partitioning strategies, broadcast joins, shuffle tuning, and handling data skew.",
+      "SQL & Warehousing Modeling: Complex window functions (ROW_NUMBER, RANK, LAG/LEAD), CTE optimization, query execution plans, dimensional star schemas, and slowly changing dimensions (SCD Type 1/2).",
+      "Cloud Data Platforms & Orchestration: Databricks, AWS Glue/EMR/Redshift, Google Cloud BigQuery/Vertex AI, Snowflake, and workflow orchestration using Apache Airflow or dbt.",
+      "Data Quality & Streaming: Schema evolution, idempotent pipelines, Kafka topic partitioning, and latency/throughput monitoring."
+    ],
+    "resumeKeywords": [
+      "Apache Spark / PySpark",
+      "Advanced SQL",
+      "ETL / ELT Pipelines",
+      "Data Warehousing",
+      "Python / Scala",
+      "Apache Kafka",
+      "Databricks / BigQuery",
+      "Airflow Orchestration"
+    ],
+    "sampleQuestions": [
+      {
+        "q": "How do you diagnose and resolve data skew in an Apache Spark join operation?",
+        "guidance": "Explain identifying straggler tasks in Spark UI, using broadcast hash joins for smaller dimension tables, key salting for skewed join keys, and enabling Adaptive Query Execution (AQE)."
+      },
+      {
+        "q": "Compare Parquet/ORC columnar storage vs row-based CSV/JSON formats in analytical pipelines.",
+        "guidance": "Discuss predicate pushdown, column pruning, high compression ratios, and schema enforcement benefits of columnar formats for analytical aggregations."
+      }
+    ],
+    "responsibilities": [
+      "Design, build, and optimize scalable batch and streaming ETL/ELT pipelines using Python, SQL, and Apache Spark.",
+      "Ingest structured and semi-structured enterprise datasets into cloud data lakes and analytical warehouses.",
+      "Tune slow SQL transformations, optimize Spark partition layouts, and enforce automated data quality validations.",
+      "Collaborate with analytics, machine learning, and product engineering squads to expose clean, reliable data marts.",
+      "Maintain pipeline orchestration schedules, lineage documentation, and production failure alerting."
+    ],
+    "skills": [
+      "Python & Advanced SQL",
+      "Apache Spark / PySpark",
+      "ETL / ELT Architecture",
+      "Cloud Data Platforms (AWS / GCP / Azure)",
+      "Apache Airflow / dbt",
+      "Data Modeling & Query Tuning"
+    ],
+    "selectionProcess": [
+      "Round 1: Online Assessment — SQL Query Writing, Python & Data Engineering Concepts",
+      "Round 2: Technical Deep Dive — Spark Internals, Data Modeling & Pipeline Architecture",
+      "Round 3: Solution Design & HR Discussion"
+    ]
+  },
+  "software-engineering": {
+    "domainLabel": "Full-Stack & Backend Software Engineering",
+    "roleContext": "Modern software engineering teams evaluate candidates on data structures, clean object-oriented modular code, API security, database modeling, and distributed systems scalability.",
+    "preparationTopics": [
+      "Data Structures & Algorithms: Arrays, sliding window, two pointers, trees/graphs (BFS, DFS, shortest paths), heaps, hash maps, and dynamic programming complexity trade-offs.",
+      "Backend & API Design: RESTful conventions, idempotent writes, pagination, rate limiting, authentication (OAuth2, JWT, session cookies), and input validation.",
+      "Database & Caching Strategy: Indexing (B-Tree, composite indexes), normalization, ACID transactions vs eventual consistency, connection pooling, and Redis cache-aside patterns.",
+      "Frontend & Code Craftsmanship: React component state management, rendering performance, TypeScript type safety, automated unit/integration testing, and Git CI/CD workflows."
+    ],
+    "resumeKeywords": [
+      "Data Structures & Algorithms",
+      "TypeScript / Java / Python",
+      "React / Spring Boot / Node.js",
+      "REST & GraphQL APIs",
+      "PostgreSQL / Redis",
+      "System Design",
+      "Docker & CI/CD",
+      "Unit & Integration Testing"
+    ],
+    "sampleQuestions": [
+      {
+        "q": "How do you prevent race conditions or duplicate processing on critical transactional API endpoints?",
+        "guidance": "Discuss database-level unique constraints/row locks, optimistic concurrency control (version columns), and client-supplied idempotency keys stored in Redis or PostgreSQL."
+      },
+      {
+        "q": "What factors determine whether to add a composite database index on a high-traffic table?",
+        "guidance": "Analyze WHERE/ORDER BY query selectivity, column ordering (leftmost prefix rule), write-amplification overhead, and EXPLAIN ANALYZE execution metrics."
+      }
+    ],
+    "responsibilities": [
+      "Architect, build, and maintain scalable web applications, backend microservices, and APIs aligned with production SLAs.",
+      "Write modular, maintainable, well-typed code accompanied by automated unit and integration test coverage.",
+      "Collaborate with product managers and cross-functional engineers on schema design, API contracts, and code reviews.",
+      "Diagnose latency bottlenecks, optimize database queries, and monitor production telemetry.",
+      "Participate in CI/CD automation, security patching, and architectural documentation."
+    ],
+    "skills": [
+      "Java / Python / TypeScript",
+      "Data Structures & Algorithms",
+      "React / Spring Boot / Node.js",
+      "Relational Databases (SQL)",
+      "REST API Design & Security",
+      "Git, Docker & CI/CD"
+    ],
+    "selectionProcess": [
+      "Round 1: Online Coding & Problem-Solving Assessment (DSA + CS Fundamentals)",
+      "Round 2: Technical Interview — Live Coding, Database & API Architecture",
+      "Round 3: System Design / Low-Level Design & Engineering Manager Discussion"
+    ]
+  },
+  "core-engineering": {
+    "domainLabel": "Core Electronics, Embedded Systems & Supportability Engineering",
+    "roleContext": "Core electronics, industrial IoT, automotive firmware, and hardware supportability engineering teams connect physical hardware platforms, storage/network appliances, embedded operating systems, and real-time protocols.",
+    "preparationTopics": [
+      "Embedded C/C++ & Hardware Interfaces: Pointers, volatile keyword, bitwise register manipulation, interrupt service routines (ISR), memory-mapped I/O, and bare-metal debugging.",
+      "Bus & Hardware Communication Protocols: UART, SPI, I2C, CAN bus, Ethernet, and storage subsystem diagnostics (SAN, NAS, RAID, firmware logging).",
+      "Operating Systems & Kernel Internals: Task scheduling, mutexes/semaphores, deadlock avoidance, Embedded Linux drivers, and crash dump / core trace analysis.",
+      "Testing & Troubleshooting Rigor: Hardware-in-the-loop validation, logic analyzers, reproducible bug isolation, and engineering escalation documentation."
+    ],
+    "resumeKeywords": [
+      "Embedded C / C++",
+      "ARM / Microcontrollers",
+      "RTOS & Embedded Linux",
+      "SPI / I2C / UART / CAN",
+      "Systems Debugging",
+      "Storage / Hardware Diagnostics",
+      "Root Cause Analysis",
+      "MISRA / Safety Standards"
+    ],
+    "sampleQuestions": [
+      {
+        "q": "Why is the volatile keyword critical when writing embedded C code that interacts with hardware registers or interrupts?",
+        "guidance": "Explain that volatile prevents the compiler from caching variable values in CPU registers or reordering reads/writes when hardware peripherals or ISRs modify memory asynchronously."
+      },
+      {
+        "q": "Compare SPI and I2C serial communication buses in embedded product design.",
+        "guidance": "Compare wire count, full-duplex vs half-duplex operation, addressing (chip-select pins vs 7/10-bit addresses), clock rates, and bus capacitance constraints."
+      }
+    ],
+    "responsibilities": [
+      "Investigate complex hardware-software, embedded firmware, or enterprise storage/system supportability escalations.",
+      "Analyze system diagnostic bundles, core dumps, serial telemetry logs, and protocol traces to pinpoint defects.",
+      "Develop or validate embedded C/C++ firmware modules, test scripts, and hardware diagnostic tools.",
+      "Partner with R&D engineering teams to reproduce field issues and deliver validated maintenance patches.",
+      "Author technical engineering advisories, diagnostic runbooks, and verification test specifications."
+    ],
+    "skills": [
+      "C / C++ Systems Programming",
+      "Operating Systems & Linux Internals",
+      "Hardware & Protocol Diagnostics",
+      "UART / SPI / I2C / Networking",
+      "Root Cause & Log Analysis",
+      "Scripting (Python / Bash)"
+    ],
+    "selectionProcess": [
+      "Round 1: Core Engineering Assessment (C/Systems, Operating Systems & Hardware Aptitude)",
+      "Round 2: Technical Panel — Debugging Scenarios, System Architecture & Log Analysis",
+      "Round 3: Engineering Lead & HR Interview"
+    ]
+  },
+  "internship": {
+    "domainLabel": "University & Student Technical Internship Program",
+    "roleContext": "Campus and pre-final/final-year technical internships prioritize strong computer science fundamentals, algorithmic problem-solving clarity, hands-on academic/open-source projects, and fast mentorship ramp-up toward full-time pre-placement offers (PPO).",
+    "preparationTopics": [
+      "Core CS Foundations: Time/space complexity analysis, arrays, strings, linked lists, trees, graphs, sorting, hashing, and clean modular code.",
+      "Operating Systems & DBMS Basics: Processes vs threads, memory management, SQL normalization, joins, and HTTP client-server communication.",
+      "Project Ownership Narrative: Be prepared to defend architectural choices, challenges overcome, and measurable outcomes from your 1–2 flagship GitHub projects.",
+      "Clean Resume & ATS Formatting: Single-column academic resume highlighting graduation year, CGPA, programming languages, and quantifiable engineering projects."
+    ],
+    "resumeKeywords": [
+      "Data Structures & Algorithms",
+      "Python / Java / C++",
+      "Object-Oriented Programming",
+      "SQL & DBMS",
+      "Operating Systems",
+      "Git / GitHub Projects",
+      "Problem Solving",
+      "Technical Communication"
+    ],
+    "sampleQuestions": [
+      {
+        "q": "Walk me through the hardest technical bug you resolved in your primary academic or personal project.",
+        "guidance": "Structure your response concisely: symptom observed, hypothesis formed, debugging tools/logs used to isolate root cause, fix applied, and verification test added."
+      },
+      {
+        "q": "Compare processes and threads in terms of memory space, context switching cost, and synchronization.",
+        "guidance": "Explain isolated virtual address spaces per process vs shared heap/address space among threads within a process, context switch overhead, and race conditions requiring mutexes."
+      }
+    ],
+    "responsibilities": [
+      "Collaborate with senior mentors and engineering teams to build, test, and ship scoped internship modules.",
+      "Write clean, well-documented code, automated tests, and technical design notes following team review standards.",
+      "Debug software defects, analyze system behavior, and contribute to sprint deliverables.",
+      "Present final internship findings, benchmarks, and project demonstrations to team leadership for PPO evaluation."
+    ],
+    "skills": [
+      "C++ / Java / Python",
+      "Data Structures & Algorithms",
+      "Operating Systems & Networking",
+      "SQL & Databases",
+      "Git Version Control",
+      "Debugging & Analytical Reasoning"
+    ],
+    "selectionProcess": [
+      "Round 1: Resume Shortlisting & Online Coding / Cognitive Assessment",
+      "Round 2: Technical Interview 1 — Data Structures, Algorithms & Core CS Concepts",
+      "Round 3: Technical Interview 2 / Project Deep Dive & Team Matching"
+    ]
+  },
+  "government-psu": {
+    "domainLabel": "Central Government & Public Sector Scientific Recruitment",
+    "roleContext": "Public sector scientific and engineering appointments evaluate candidates rigorously on GATE-aligned core Computer Science theory, written objective accuracy, official eligibility documentation, and category-neutral merit verification.",
+    "preparationTopics": [
+      "Theoretical Computer Science & Compilers: Regular expressions, DFA/NFA, context-free grammars, Turing decidability, lexical analysis, and LL/LR parsing.",
+      "Systems Core (OS & Architecture): CPU scheduling, semaphores, deadlocks, virtual memory paging, cache mapping, and instruction pipelining.",
+      "Computer Networks & Security: IPv4 subnetting calculations, sliding window efficiency, TCP congestion control, routing algorithms, and cryptographic primitives.",
+      "Official Gazette Compliance: Keep attested academic transcripts, category/age relaxation certificates, and valid GATE/admit cards ready before portal deadlines."
+    ],
+    "resumeKeywords": [
+      "GATE CS Syllabus",
+      "Operating Systems",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Networks",
+      "DBMS & Normalization",
+      "C / C++ Programming",
+      "Discrete Mathematics"
+    ],
+    "sampleQuestions": [
+      {
+        "q": "How do you calculate effective memory access time (EMAT) in a two-level TLB and paged memory system?",
+        "guidance": "Walk carefully through the hit ratio formula: EMAT = h(TLB_time + mem_time) + (1 - h)(TLB_time + 2 * mem_time) under single-level paging."
+      },
+      {
+        "q": "Explain the difference between a decidable language and a recursively enumerable language.",
+        "guidance": "State that Turing machines always halt on decidable (recursive) languages for both yes/no inputs, whereas they may loop forever on rejected strings in recursively enumerable languages."
+      }
+    ],
+    "responsibilities": [
+      "Design, test, and maintain mission-critical public sector software stacks, telemetry pipelines, and e-governance services.",
+      "Enforce strict national cybersecurity, reliability, and quality assurance engineering standards.",
+      "Conduct technical verification, algorithmic optimization, and documentation under formal government project norms.",
+      "Coordinate cross-functional scientific and engineering operations across designated national laboratories."
+    ],
+    "skills": [
+      "Operating Systems & RTOS",
+      "Compiler Design & TOC",
+      "Computer Networks",
+      "DBMS & SQL",
+      "C / C++ Systems Code",
+      "Algorithms & Discrete Math"
+    ],
+    "selectionProcess": [
+      "Round 1: Written Examination / Valid GATE Score Shortlisting",
+      "Round 2: Technical Subject Interview by Expert Selection Board",
+      "Round 3: Original Document Verification & Medical Fitness Clearance"
+    ]
+  },
+  "banking-finance": {
+    "domainLabel": "Banking Technology, FinTech & Core Financial Infrastructure",
+    "roleContext": "Private and public sector banks rely on high-availability payment rails, zero-trust network segmentation, RBI/CERT-In regulatory compliance, and real-time fraud resilient architecture across core banking systems.",
+    "preparationTopics": [
+      "Financial Payment Rails & Standards: UPI, IMPS, NEFT, RTGS architectures, ISO 8583 / ISO 20022 message formats, and settlement reconciliation.",
+      "High-Availability Enterprise Networking: SD-WAN, BGP/OSPF dynamic routing, IPsec VPN tunnels, WAF/DDoS scrubbing, and multi-datacenter active-active failover.",
+      "Regulatory Compliance & Security: Reserve Bank of India (RBI) Cybersecurity Framework, CERT-In 6-hour reporting norms, PCI-DSS controls, mTLS, and HSM key rotation.",
+      "Transaction Database Integrity: Strict ACID guarantees, idempotent double-entry ledgers, audit trail immutability, and disaster recovery drills (RPO/RTO)."
+    ],
+    "resumeKeywords": [
+      "Banking APIs / UPI",
+      "RBI Compliance",
+      "Network Security (CCNA/Firewall)",
+      "High Availability Architecture",
+      "mTLS & API Security",
+      "Disaster Recovery",
+      "ISO 8583 / ISO 20022",
+      "SQL & Auditing"
+    ],
+    "sampleQuestions": [
+      {
+        "q": "How does mutual TLS (mTLS) strengthen security in server-to-server banking API integrations?",
+        "guidance": "Explain bidirectional X.509 certificate verification so both client and bank gateway cryptographically authenticate identities before payload exchange."
+      },
+      {
+        "q": "What are RPO and RTO in banking disaster recovery planning?",
+        "guidance": "Define Recovery Point Objective (maximum acceptable data loss window) and Recovery Time Objective (maximum acceptable downtime after failover)."
+      }
+    ],
+    "responsibilities": [
+      "Operate and safeguard core banking technology gateways, payment infrastructure, and high-uptime branch networks.",
+      "Enforce Reserve Bank of India (RBI) IT security guidelines, patching schedules, and periodic vulnerability audits.",
+      "Monitor real-time transaction reliability across digital payment switches and execute failover runbooks during incidents.",
+      "Collaborate with compliance, risk, and application teams on resilient financial system deployments."
+    ],
+    "skills": [
+      "Enterprise Networking / Firewalls",
+      "Payment Gateways & Banking APIs",
+      "RBI & PCI-DSS Compliance",
+      "mTLS / PKI Security",
+      "High-Availability Infrastructure",
+      "SQL & Incident Diagnostics"
+    ],
+    "selectionProcess": [
+      "Round 1: Aptitude, Reasoning & Financial Technology Assessment",
+      "Round 2: Technical Panel Interview (Networking, Security & Banking Systems)",
+      "Round 3: Compliance Verification & HR Formalities"
+    ]
+  }
+}

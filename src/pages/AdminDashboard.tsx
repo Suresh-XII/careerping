@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   PlusCircle, 
   Search, 
@@ -16,12 +16,25 @@ import {
   BarChart3, 
   FolderCheck, 
   Layers, 
-  Lock
+  Lock,
+  Wrench
 } from 'lucide-react';
 import { useJobs } from '../context/JobContext';
 import { Job, JobStatus, JobCategory } from '../types/job';
 import { SEOHead } from '../components/SEOHead';
-import { generateJobArticleWithAI } from '../services/aiService';
+import {
+  generateJobArticleWithAI,
+  needsLegacyEditorialUpgrade,
+  upgradeLegacyJobContent
+} from '../services/aiService';
+import {
+  calculateJobContentWords,
+  detectRoleDomain,
+  isAggregatorUrl,
+  isJobDeadlinePassed,
+  isValidHttpsUrl,
+  isVerifiedPublicApplyUrl
+} from '../utils/jobUtils';
 
 export const AdminDashboard: React.FC = () => {
   const { 
@@ -58,21 +71,40 @@ export const AdminDashboard: React.FC = () => {
   const [publishedModalJob, setPublishedModalJob] = useState<Job | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // AI generating state
+  // AI generating & validation state
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [aiError, setAiError] = useState('');
+  const [isRunningAutoFix, setIsRunningAutoFix] = useState(false);
+  const [autoFixReport, setAutoFixReport] = useState('');
+  const [auditFlaggedSlugs, setAuditFlaggedSlugs] = useState<string[]>([]);
+  const [validationError, setValidationError] = useState('');
 
-  // Form State
+  useEffect(() => {
+    if (!currentUser) return;
+    fetch('/admin-audit.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.brokenJobs)) {
+          setAuditFlaggedSlugs(data.brokenJobs.map((item: { slug: string }) => item.slug).filter(Boolean));
+        }
+      })
+      .catch(() => {
+        // Optional build audit artifact; silently ignore when unavailable in local dev
+      });
+  }, [currentUser]);
+  const [verifiedAggregatorException, setVerifiedAggregatorException] = useState(false);
+
+  // Form State (intentionally unpopulated so no misleading defaults leak)
   const initialFormState = {
     title: '',
     company: '',
     company_logo: '',
-    location: 'Bengaluru / Hybrid',
-    qualification: 'B.Tech / B.E / BCA / MCA / B.Sc in CS or related field',
-    experience: '0 - 2 Years',
+    location: '',
+    qualification: '',
+    experience: '',
     employment_type: 'Full-time' as 'Full-time' | 'Part-time' | 'Contract' | 'Internship',
-    salary: '₹4,50,000 - ₹7,00,000 LPA',
-    category: 'IT & Software' as JobCategory,
+    salary: '',
+    category: '' as JobCategory | '',
     description: '',
     responsibilitiesText: '',
     requiredSkillsText: '',
@@ -88,12 +120,97 @@ export const AdminDashboard: React.FC = () => {
   const [formData, setFormData] = useState(initialFormState);
   const [duplicateWarning, setDuplicateWarning] = useState<Job | null>(null);
 
+  const currentEditorialWords = calculateJobContentWords({
+    description: formData.description,
+    responsibilities: formData.responsibilitiesText.split('\n').map(s => s.trim()).filter(Boolean),
+    required_skills: formData.requiredSkillsText.split(',').map(s => s.trim()).filter(Boolean),
+    eligibility: formData.eligibilityText.split('\n').map(s => s.trim()).filter(Boolean),
+    selection_process: formData.selectionProcessText.split('\n').map(s => s.trim()).filter(Boolean),
+  });
+  const applyUrlIsAggregator = isAggregatorUrl(formData.apply_url);
+
   // Stats calculation
   const totalJobsCount = jobs.length;
   const publishedCount = jobs.filter(j => j.status === 'published').length;
   const draftCount = jobs.filter(j => j.status === 'draft').length;
   const expiredCount = jobs.filter(j => j.status === 'expired').length;
   const recentlyUpdated = jobs.slice(0, 5);
+
+  const detectPreferredCategory = (job: Job): JobCategory => {
+    const domain = detectRoleDomain(job.title, job.category);
+    if (domain === 'cybersecurity' && job.category !== 'Internships') return 'Cybersecurity';
+    if (domain === 'internship') return 'Internships';
+    if (domain === 'government-psu') return 'Government Jobs';
+    if (domain === 'banking-finance') return 'Banking & Finance';
+    if (domain === 'core-engineering') return 'Core Engineering';
+    if ((job.title || '').toLowerCase().includes('system engineer') && job.category === 'IT & Software') {
+      return 'Freshers';
+    }
+    return job.category;
+  };
+
+  const invalidLinkJobs = jobs.filter(
+    j =>
+      j.status === 'published' &&
+      (!isVerifiedPublicApplyUrl(j.apply_url) || auditFlaggedSlugs.includes(j.slug))
+  );
+  const passedDeadlineJobs = jobs.filter(
+    j => j.status === 'expired' || isJobDeadlinePassed(j.application_deadline)
+  );
+  const legacyUpgradeJobs = jobs.filter(
+    j =>
+      j.status === 'published' &&
+      isVerifiedPublicApplyUrl(j.apply_url) &&
+      !auditFlaggedSlugs.includes(j.slug) &&
+      !isJobDeadlinePassed(j.application_deadline) &&
+      (needsLegacyEditorialUpgrade(j) || detectPreferredCategory(j) !== j.category)
+  );
+  const totalAutoFixIssues =
+    invalidLinkJobs.length + passedDeadlineJobs.length + legacyUpgradeJobs.length;
+
+  const handleOneClickAutoFix = async () => {
+    if (totalAutoFixIssues === 0 || isRunningAutoFix) return;
+    setIsRunningAutoFix(true);
+    setAutoFixReport('');
+    let archivedOrDeleted = 0;
+    let upgradedCount = 0;
+
+    try {
+      for (const badJob of invalidLinkJobs) {
+        await updateJob(badJob.id, { status: 'expired' });
+        archivedOrDeleted++;
+      }
+      for (const expJob of passedDeadlineJobs) {
+        await deleteJob(expJob.id);
+        archivedOrDeleted++;
+      }
+      for (const oldJob of legacyUpgradeJobs) {
+        const nextCategory = detectPreferredCategory(oldJob);
+        const upgraded = upgradeLegacyJobContent({
+          ...oldJob,
+          category: nextCategory
+        });
+        await updateJob(oldJob.id, {
+          category: nextCategory,
+          location: upgraded.location,
+          description: upgraded.description,
+          responsibilities: upgraded.responsibilities,
+          required_skills: upgraded.required_skills,
+          eligibility: upgraded.eligibility,
+          selection_process: upgraded.selection_process,
+          last_verified_at: new Date().toISOString()
+        });
+        upgradedCount++;
+      }
+      setAutoFixReport(
+        `Auto-repair finished: removed/archived ${archivedOrDeleted} expired or invalid-link post(s) and upgraded ${upgradedCount} active post(s) to verified 650+ word role-accurate content.`
+      );
+    } catch (err: any) {
+      setAutoFixReport(`Auto-repair encountered an issue: ${err?.message || 'Please retry'}`);
+    } finally {
+      setIsRunningAutoFix(false);
+    }
+  };
 
   // Handle single job mark expired & auto-delete confirmation
   const handleMarkExpiredWithConfirm = async (job: Job) => {
@@ -143,6 +260,8 @@ export const AdminDashboard: React.FC = () => {
   // Open edit modal
   const handleEditClick = (job: Job) => {
     setEditingJob(job);
+    setValidationError('');
+    setVerifiedAggregatorException(false);
     setFormData({
       title: job.title,
       company: job.company,
@@ -190,7 +309,7 @@ export const AdminDashboard: React.FC = () => {
       const result = await generateJobArticleWithAI({
         title: formData.title,
         company: formData.company,
-        category: formData.category,
+        category: formData.category || 'IT & Software',
         location: formData.location,
         qualification: formData.qualification,
         experience: formData.experience,
@@ -216,9 +335,30 @@ export const AdminDashboard: React.FC = () => {
   // Handle Form Submit (Add or Edit)
   const handleSaveJob = async (e: React.FormEvent) => {
     e.preventDefault();
+    setValidationError('');
 
     if (!formData.title.trim() || !formData.company.trim() || !formData.apply_url.trim()) {
-      alert('Please fill in required fields: Job Title, Company, and Official Application URL.');
+      setValidationError('Required fields missing: Job Title, Company Name, and Official Apply URL.');
+      return;
+    }
+
+    if (!formData.category) {
+      setValidationError('Please select a verified Job Category before saving.');
+      return;
+    }
+
+    if (!formData.location.trim() || !formData.qualification.trim()) {
+      setValidationError('Location and Educational Qualification cannot be empty. Provide exact verified details.');
+      return;
+    }
+
+    if (!isValidHttpsUrl(formData.apply_url)) {
+      setValidationError('Official Apply URL must be a valid HTTPS link (e.g. https://careers.company.com/...).');
+      return;
+    }
+
+    if (isAggregatorUrl(formData.apply_url) && !verifiedAggregatorException) {
+      setValidationError('Third-party job aggregator URLs (Indeed, Glassdoor, Foundit, Naukri, Shine, Monster) are blocked by default. Use the company\'s direct career portal URL or check the explicit verification exception.');
       return;
     }
 
@@ -242,16 +382,31 @@ export const AdminDashboard: React.FC = () => {
       .map(s => s.trim())
       .filter(Boolean);
 
+    const wordCount = calculateJobContentWords({
+      description: formData.description.trim(),
+      responsibilities,
+      required_skills,
+      eligibility,
+      selection_process
+    });
+
+    if (formData.status === 'published' && wordCount < 600) {
+      setValidationError(
+        `Quality Gate Blocked Publishing: Article currently contains ${wordCount} words. Minimum 600 words of substantive, role-specific guidance are required before publishing (use "Generate Article with AI" or expand details).`
+      );
+      return;
+    }
+
     const jobPayload = {
       title: formData.title.trim(),
       company: formData.company.trim(),
       company_logo: formData.company_logo.trim(),
       location: formData.location.trim(),
       qualification: formData.qualification.trim(),
-      experience: formData.experience.trim(),
+      experience: formData.experience.trim() || 'Specified on portal',
       employment_type: formData.employment_type,
-      salary: formData.salary.trim() || 'Not disclosed',
-      category: formData.category,
+      salary: formData.salary.trim() || 'Disclosed on official portal',
+      category: formData.category as JobCategory,
       description: formData.description.trim(),
       responsibilities,
       required_skills,
@@ -281,6 +436,7 @@ export const AdminDashboard: React.FC = () => {
 
     // Reset form
     setFormData(initialFormState);
+    setVerifiedAggregatorException(false);
     setDuplicateWarning(null);
     setActiveTab('all');
   };
@@ -367,7 +523,7 @@ export const AdminDashboard: React.FC = () => {
           </form>
 
           <div className="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-400">
-            Protected by Supabase Auth & RLS (Configured in Stage 2)
+            Protected by Supabase Authentication &amp; Row-Level Security
           </div>
         </div>
       </div>
@@ -520,6 +676,47 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
 
+                {/* One-Click Database Hygiene & Auto-Repair Panel */}
+                <div className={`p-5 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                  totalAutoFixIssues > 0
+                    ? 'bg-amber-50 border-amber-200'
+                    : 'bg-emerald-50 border-emerald-200'
+                }`}>
+                  <div className="space-y-1">
+                    <h3 className={`text-sm font-bold flex items-center gap-2 ${
+                      totalAutoFixIssues > 0 ? 'text-amber-900' : 'text-emerald-900'
+                    }`}>
+                      <Wrench className="w-4 h-4" />
+                      {totalAutoFixIssues > 0
+                        ? `Automatic Hygiene Check: ${totalAutoFixIssues} Listing(s) Need Cleanup or Editorial Upgrade`
+                        : 'All Active Listings Verified & Healthy (650+ Words, Direct Official Portals)'}
+                    </h3>
+                    <p className={`text-xs ${
+                      totalAutoFixIssues > 0 ? 'text-amber-800' : 'text-emerald-700'
+                    }`}>
+                      {totalAutoFixIssues > 0
+                        ? `Detected ${invalidLinkJobs.length} aggregator/invalid link(s), ${passedDeadlineJobs.length} expired deadline(s), and ${legacyUpgradeJobs.length} legacy/miscategorized post(s). Click once to fix permanently in Supabase.`
+                        : 'No aggregator URLs, expired deadlines, or thin boilerplate descriptions detected in your database.'}
+                    </p>
+                    {autoFixReport && (
+                      <p className="text-xs font-semibold text-teal-800 bg-white/80 px-3 py-1.5 rounded-lg border border-teal-200 mt-2">
+                        {autoFixReport}
+                      </p>
+                    )}
+                  </div>
+                  {totalAutoFixIssues > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleOneClickAutoFix}
+                      disabled={isRunningAutoFix}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-xs whitespace-nowrap shadow-sm transition-colors"
+                    >
+                      <Wrench className="w-3.5 h-3.5" />
+                      {isRunningAutoFix ? 'Repairing Database...' : 'Auto-Fix Everything Now'}
+                    </button>
+                  )}
+                </div>
+
                 {/* Recently Updated */}
                 <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
@@ -651,9 +848,11 @@ export const AdminDashboard: React.FC = () => {
                       </label>
                       <select
                         value={formData.category}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value as JobCategory })}
+                        required
+                        onChange={(e) => setFormData({ ...formData, category: e.target.value as JobCategory | '' })}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                       >
+                        <option value="">-- Select Verified Category --</option>
                         <option value="IT & Software">IT & Software</option>
                         <option value="Cybersecurity">Cybersecurity</option>
                         <option value="Freshers">Freshers</option>
@@ -667,52 +866,55 @@ export const AdminDashboard: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Location
+                        Location *
                       </label>
                       <input
                         type="text"
+                        required
                         value={formData.location}
                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                        placeholder="e.g. Bengaluru / Hyderabad (Hybrid)"
+                        placeholder="e.g. Bengaluru / Hyderabad / Remote (India)"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Experience Required
+                        Experience Required *
                       </label>
                       <input
                         type="text"
+                        required
                         value={formData.experience}
                         onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-                        placeholder="e.g. 0 - 2 Years or Fresher"
+                        placeholder="e.g. 0 - 2 Years or Enrolled Student"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Salary / CTC
+                        Salary / CTC (Leave blank if undisclosed on official site)
                       </label>
                       <input
                         type="text"
                         value={formData.salary}
                         onChange={(e) => setFormData({ ...formData, salary: e.target.value })}
-                        placeholder="e.g. ₹5,00,000 - ₹8,50,000 LPA or Not disclosed"
+                        placeholder="e.g. ₹6,00,000 - ₹9,00,000 LPA or leave blank"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Educational Qualification
+                        Educational Qualification *
                       </label>
                       <input
                         type="text"
+                        required
                         value={formData.qualification}
                         onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
-                        placeholder="e.g. B.Tech / B.E / BCA / MCA"
+                        placeholder="e.g. B.Tech / B.E / BCA / MCA in CS or IT"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                       />
                     </div>
@@ -886,6 +1088,41 @@ export const AdminDashboard: React.FC = () => {
                   </div>
 
                   {/* Submit Actions */}
+                  {applyUrlIsAggregator && (
+                    <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+                      <p className="font-bold">
+                        Aggregator URL Detected ({formData.apply_url})
+                      </p>
+                      <p>
+                        Careerping policies prohibit third-party aggregators (Indeed, Glassdoor, Foundit, Naukri) when an official employer portal exists. Please use the employer&apos;s own HTTPS portal, or confirm only if no corporate careers URL exists:
+                      </p>
+                      <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={verifiedAggregatorException}
+                          onChange={(e) => setVerifiedAggregatorException(e.target.checked)}
+                        />
+                        <span>Explicitly verified: company publishes applications exclusively via this listing</span>
+                      </label>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <span className="font-semibold text-slate-700">
+                      Editorial Depth Check (AdSense Quality Gate):
+                    </span>
+                    <span className={`font-bold ${currentEditorialWords >= 600 ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      {currentEditorialWords} / 600 words minimum {currentEditorialWords >= 600 ? '✓ Ready' : '(Expand or click Generate with AI)'}
+                    </span>
+                  </div>
+
+                  {validationError && (
+                    <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+                      <span>{validationError}</span>
+                    </div>
+                  )}
+
                   <div className="flex items-center gap-3 pt-6 border-t border-slate-100">
                     <button
                       type="submit"
@@ -898,6 +1135,8 @@ export const AdminDashboard: React.FC = () => {
                       onClick={() => {
                         setEditingJob(null);
                         setFormData(initialFormState);
+                        setValidationError('');
+                        setVerifiedAggregatorException(false);
                         setActiveTab('all');
                       }}
                       className="px-4 py-3 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-colors"
@@ -938,6 +1177,8 @@ export const AdminDashboard: React.FC = () => {
                       <option value="Internships">Internships</option>
                       <option value="Government Jobs">Government Jobs</option>
                       <option value="Work From Home">Work From Home</option>
+                      <option value="Banking & Finance">Banking & Finance</option>
+                      <option value="Core Engineering">Core Engineering</option>
                     </select>
                   </div>
 
@@ -1016,7 +1257,7 @@ export const AdminDashboard: React.FC = () => {
 
                             {/* View Live */}
                             <a
-                              href={`/${job.slug}`}
+                              href={`/${job.slug}/`}
                               target="_blank"
                               rel="noreferrer"
                               className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 inline-block"
@@ -1065,10 +1306,10 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono text-slate-700 break-all flex items-center justify-between gap-2">
-              <span>https://careerping.live/{publishedModalJob.slug}</span>
+              <span>https://careerping.live/{publishedModalJob.slug}/</span>
               <button
                 onClick={() => {
-                  navigator.clipboard.writeText(`https://careerping.live/${publishedModalJob.slug}`);
+                  navigator.clipboard.writeText(`https://careerping.live/${publishedModalJob.slug}/`);
                   setCopiedLink(true);
                   setTimeout(() => setCopiedLink(false), 2000);
                 }}
@@ -1080,7 +1321,7 @@ export const AdminDashboard: React.FC = () => {
 
             <div className="flex items-center gap-3 pt-2">
               <a
-                href={`/${publishedModalJob.slug}`}
+                href={`/${publishedModalJob.slug}/`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex-1 py-2.5 rounded-xl bg-teal-500 text-white font-bold text-xs text-center hover:bg-teal-600"

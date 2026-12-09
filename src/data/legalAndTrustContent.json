@@ -1,0 +1,202 @@
+{
+  "about": {
+    "title": "About Careerping - Independent Career Research & Verification Platform",
+    "description": "Learn about the Careerping Editorial & Verification Desk in Bengaluru, our 5-step official career portal verification SOP, editorial standards, and free candidate-first model.",
+    "subtitle": "Delivering verified technical job notifications, transparent eligibility breakdowns, and long-form preparation guides for Indian candidates.",
+    "whoWeAre": [
+      "Careerping (careerping.live) is an independent career intelligence and recruitment verification publication operated by the Careerping Research & Verification Desk out of Bengaluru, Karnataka, India. Founded by software engineers and cybersecurity practitioners frustrated by misleading job boards, expired links, and resume-harvesting middlemen, Careerping bridges the information gap between qualified Indian candidates and legitimate corporate and public-sector hiring portals.",
+      "Every vacancy notice and editorial career guide on Careerping is researched, structured, and reviewed before publication. Rather than functioning as a pass-through link list, we break down each notification into actionable academic eligibility, technical interview syllabus expectations, ATS resume keywords, and clear portal application steps so applicants can decide whether a role genuinely matches their background before leaving our domain.",
+      "Our publication covers India's major engineering and digital governance tracks—including Cybersecurity & SOC Operations, Full-Stack & Cloud Software Development, Campus & Off-Campus Fresher Drives, Paid Student Internships, Embedded Core Engineering, Financial Technology Infrastructure, and Central Government Scientific Recruitments such as ISRO, DRDO, and NIC. Every editorial guide undergoes periodic updates to reflect changing hiring rubrics, coding assessment platforms, and cyber-hygiene practices.",
+      "When employers update or close a hiring requisition ahead of schedule, our moderation workflow archives closed pages and marks dead vacancies ineligible for search indexing so candidates never waste preparation hours applying to phantom roles or outdated links."
+    ],
+    "editorialTeam": [
+      {
+        "name": "R. Karthik",
+        "role": "Lead Technical & Security Career Editor",
+        "credentials": "8+ years in enterprise application engineering & security operations; oversees portal authenticity audits and cybersecurity roadmaps."
+      },
+      {
+        "name": "Ananya Deshmukh",
+        "role": "Campus, Freshers & Public-Sector Research Analyst",
+        "credentials": "Specializes in TCS NQT, ISRO ICRB, DRDO RAC, and national campus recruitment notifications and academic cutoff standards."
+      },
+      {
+        "name": "Vikramjit Nair",
+        "role": "Cloud, FinTech & Employer Compliance Reviewer",
+        "credentials": "Maintains corporate ATS domain allowlists (Workday, Greenhouse, Lever, Taleo) and coordinates expired link removal requests."
+      }
+    ],
+    "verificationSop": [
+      {
+        "step": "1. Primary Corporate Domain Discovery",
+        "detail": "Listings are sourced directly from official company career portals (Workday, Greenhouse, Lever, Taleo, iCIMS, corporate subdomains) or official Indian government recruitment gazettes (ISRO, DRDO, NIC, SBI)."
+      },
+      {
+        "step": "2. Automated & Manual Reachability Check",
+        "detail": "Before publishing or generating static pages, our team verifies that outbound links resolve cleanly via HTTPS without suspicious redirect chains, phishing clones, or payment gates."
+      },
+      {
+        "step": "3. Role-Domain Classification & Factual Cross-Check",
+        "detail": "Academic degrees, experience ranges, compensation bands, and locations are verified against the source posting. Undisclosed numbers are never fabricated."
+      },
+      {
+        "step": "4. Candidate Preparation Enrichment",
+        "detail": "Editors pair each role with role-accurate technical topics, sample interview prompts, ATS resume alignment notes, and portal navigation guidance."
+      },
+      {
+        "step": "5. Continuous Deadline Auditing & Pruning",
+        "detail": "Listings past their application deadline or closed at the employer ATS are promptly flagged as Applications Closed, removed from active feeds, and de-indexed."
+      }
+    ],
+    "fundingDisclosure": "Careerping is 100% free for all students, freshers, and experienced candidates. We never charge registration fees, accept money from applicants, or sell candidate resumes. To keep our research and editorial infrastructure independent and free forever, Careerping is supported through clearly labeled display advertising served via Google AdSense. Advertising partners never influence our editorial verification decisions or job ranking order."
+  },
+  "privacyPolicy": {
+    "title": "Privacy Policy - Careerping",
+    "effectiveDate": "December 9, 2026",
+    "description": "Careerping privacy policy explaining our zero-resume-collection model, Google AdSense advertising cookies, opt-out links, EEA/UK consent rights, and India DPDP Act 2023 compliance.",
+    "sections": [
+      {
+        "heading": "1. Strict Zero-Resume & Minimal Data Architecture",
+        "paragraphs": [
+          "Careerping (accessible at https://careerping.live/) operates on a strict privacy-preserving architecture designed specifically for Indian job seekers. We do NOT collect, store, process, or sell candidate resumes, curricula vitae (CVs), government identity numbers (such as Aadhaar or PAN), academic transcripts, date of birth records, or telephone numbers on our servers.",
+          "When you use our Contact & Editorial Support page (https://careerping.live/contact/), only the fields you voluntarily submit (name, email address, inquiry category, subject, and message) are stored securely in our encrypted database solely to respond to your support ticket or link correction request."
+        ]
+      },
+      {
+        "heading": "2. Google AdSense, DoubleClick Cookies & Third-Party Advertising",
+        "paragraphs": [
+          "To keep all verified job notifications and long-form preparation guides 100% free for visitors, Careerping participates in the Google AdSense advertising program. Google, as a third-party vendor, uses cookies (including Google advertising / DoubleClick cookies and unique device identifiers) to serve ads on Careerping based on a user's prior visits to careerping.live and other websites across the Internet.",
+          "Google's use of advertising cookies enables Google and its certified advertising partners to serve personalized advertisements tailored to your general interests, geographic region, and browsing context. Third-party ad networks participating via Google AdSense may also place and read cookies or use web beacons to measure ad impressions and prevent click fraud."
+        ]
+      },
+      {
+        "heading": "3. How to Opt Out of Personalized Advertising",
+        "paragraphs": [
+          "You retain complete control over personalized advertising cookies at any time. Users may opt out of personalized ads by visiting Google's official Ad Settings portal at https://adssettings.google.com.",
+          "Alternatively, you may opt out of certain third-party vendors' uses of cookies for personalized advertising across participating networks by visiting the Network Advertising Initiative / Digital Advertising Alliance consumer choice portal at https://www.aboutads.info/choices/ or adjusting cookie controls directly within your web browser privacy settings."
+        ],
+        "links": [
+          { "label": "Manage Preferences in Google Ad Settings (adssettings.google.com)", "url": "https://adssettings.google.com" },
+          { "label": "Network / Digital Advertising Opt-Out (aboutads.info/choices)", "url": "https://www.aboutads.info/choices/" }
+        ]
+      },
+      {
+        "heading": "4. Hosting Infrastructure, Local Storage & Consent Rights (DPDP Act 2023 & GDPR)",
+        "paragraphs": [
+          "Careerping is delivered globally via static edge hosting on GitHub Pages and retrieves public verified job bulletins from Supabase cloud databases. Your web browser may store non-sensitive interface state (such as recently cached job listings to reduce load latency) inside local browser storage, which never contains your personal identity unless you authenticate into a restricted administrative account.",
+          "In alignment with India's Digital Personal Data Protection (DPDP) Act, 2023, as well as the European Economic Area (EEA) and UK General Data Protection Regulation (GDPR) frameworks, visitors from regulated jurisdictions receive transparent notice and consent controls prior to personalized ad storage. You may request deletion or inspection of any voluntary support correspondence you sent to us by contacting editorial@careerping.live."
+        ]
+      },
+      {
+        "heading": "5. Third-Party Corporate Career Portals & Policy Updates",
+        "paragraphs": [
+          "Clicking the official application link on any Careerping vacancy notice takes you out of careerping.live directly onto the respective employer's corporate career portal (such as Workday, Greenhouse, Lever, or public-sector recruitment sites). Any resume, personal identification, or application form you complete there is governed strictly by that employer's independent privacy notice.",
+          "We review and update this Privacy Policy periodically as platform capabilities or advertising regulations evolve. Material updates are reflected cleanly with an updated Effective Date above."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms & Conditions - Careerping",
+    "lastRevised": "December 9, 2026",
+    "description": "Terms and conditions governing use of Careerping, non-affiliation notices, employer takedown procedures, acceptable use, and Indian jurisdiction.",
+    "sections": [
+      {
+        "heading": "1. Acceptance & Scope of Service",
+        "paragraphs": [
+          "By accessing or browsing Careerping (https://careerping.live/), including our job alerts directory, interview roadmaps, ATS resume blueprints, and informational resources, you agree to comply with these Terms & Conditions and all applicable laws. If you do not agree with these terms, please discontinue using the platform.",
+          "Careerping provides verified career discovery research, educational preparation materials, and direct outbound hyperlinks to employer-hosted recruitment websites purely for informational and personal career-planning purposes."
+        ]
+      },
+      {
+        "heading": "2. Strict Non-Affiliation & Employment Independence",
+        "paragraphs": [
+          "Careerping is NOT a staffing agency, manpower consultancy, placement broker, or authorized hiring agent of any private corporation, multinational firm, or Indian government ministry. Listing a vacancy on Careerping does not create an agency, sponsorship, endorsement, or partnership relationship with the hiring organization.",
+          "All hiring timelines, test shortlisting criteria, compensation bands, location transfers, and final employment offers remain exclusively at the discretion of the respective recruiting employer."
+        ]
+      },
+      {
+        "heading": "3. Nominative Trademark Use & Employer Takedown / Correction Workflow",
+        "paragraphs": [
+          "All company names, product marks, and corporate trademarks referenced across Careerping remain the exclusive property of their respective owners. Their usage on Careerping is strictly nominative and descriptive to accurately inform prospective applicants which organization issued the public hiring announcement.",
+          "Original editorial career roadmaps, selection analysis sections, structured HTML layouts, and study guides authored by Careerping Research & Verification Desk may not be scraped, republished verbatim, or redistributed commercially without prior written consent. Authorized employer HR representatives requesting immediate modification or removal of a listing may contact editorial@careerping.live or submit a priority notice via https://careerping.live/contact/ for resolution within 24–48 business hours."
+        ]
+      },
+      {
+        "heading": "4. Acceptable Use & Candidate Conduct",
+        "paragraphs": [
+          "Visitors agree not to deploy automated scrapers, denial-of-service probes, spam bots, or malicious payloads against Careerping infrastructure or contact submission endpoints. Candidates are solely responsible for verifying final application deadlines, category eligibility norms, and examination syllabus revisions on the official employer destination page prior to applying.",
+          "Automated bulk extraction of our editorial career blueprints, interview Q&A compilations, or structured verification notes for redistribution on mirror websites, commercial datasets, or automated Telegram/WhatsApp bots is strictly prohibited without prior written license."
+        ]
+      },
+      {
+        "heading": "5. Third-Party Advertising & Sponsored Links Policy",
+        "paragraphs": [
+          "Careerping displays programmatic advertising managed through Google AdSense to keep our engineering roadmaps and job research freely accessible without candidate paywalls. Advertisements served inside designated ad slots represent commercial content from third-party advertisers and do not constitute Careerping endorsements. Users should evaluate any advertised software tool, course, or service independently before transacting."
+        ]
+      },
+      {
+        "heading": "6. Limitation of Liability & Governing Law",
+        "paragraphs": [
+          "While Careerping conducts periodic link and factual audits, external employer requisition URLs may close or expire ahead of stated schedules without prior notice. Careerping provides content on an 'as-is' basis and assumes no liability for third-party portal downtime, application portal changes, offer rescissions, or unsuccessful recruitment outcomes.",
+          "These Terms & Conditions are governed by and construed in accordance with the laws of India, including applicable provisions of the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023. Any formal legal disputes relating to the operation of Careerping shall be subject to the exclusive jurisdiction of competent courts in Bengaluru, Karnataka, India."
+        ]
+      }
+    ]
+  },
+  "disclaimer": {
+    "title": "Job Disclaimer & Anti-Fraud Notice - Careerping",
+    "lastUpdated": "December 9, 2026",
+    "description": "Important legal disclaimer regarding official career portal redirection, zero-fee anti-fraud guarantees, and cybercrime reporting guidance for Indian applicants.",
+    "alertTitle": "Crucial Candidate Protection & Anti-Fraud Notice",
+    "alertBody": "Careerping NEVER charges application fees, registration deposits, interview scheduling fees, or training bonds. Legitimate corporate employers and Indian government organizations never ask candidates to pay money or share UPI/OTP banking details to secure an interview or offer letter.",
+    "sections": [
+      {
+        "heading": "1. Informational Discovery & Official Source Verification",
+        "paragraphs": [
+          "Every job alert featured on Careerping is compiled from publicly announced official corporate career portals, verified ATS requisition links, and official public-sector notifications. Our editorial research desk provides structured eligibility breakdowns, interview preparation roadmaps, and resume tips strictly to assist applicants.",
+          "Nevertheless, recruitment requirements—including open seats, experience cutoffs, batch eligibility, work locations, and closing dates—are controlled entirely by the hiring organization and may be modified or withdrawn without prior public announcement."
+        ]
+      },
+      {
+        "heading": "2. External Third-Party Portal Responsibility",
+        "paragraphs": [
+          "When you click 'APPLY ON OFFICIAL WEBSITE' on any vacancy page, your browser opens an independent third-party website maintained by the employer or their authorized applicant tracking platform. Careerping does not own, manage, or supervise external portals and accepts no responsibility for their accessibility, server availability, privacy handling of uploaded resumes, or recruitment outcomes."
+        ]
+      },
+      {
+        "heading": "3. Recognizing Recruitment Scams & Impersonators",
+        "paragraphs": [
+          "Employment scammers frequently misuse well-known IT company names on WhatsApp, Telegram, or free email domains (@gmail.com, @outlook.com) offering guaranteed work-from-home data-entry jobs or immediate offers in exchange for a 'refundable laptop deposit' or 'document verification charge'.",
+          "Protect yourself by checking these four verification signals before responding to any interview email: (1) Official recruiter communications originate strictly from the company's verified corporate domain (not free webmail), (2) legitimate firms conduct structured technical evaluations rather than hiring blindly via text chat, (3) government notifications appear solely on official .gov.in / .nic.in portals, and (4) no fee is ever payable for private corporate interviews.",
+          "Candidates must also remain cautious of lookalike domains that alter a single letter of an established enterprise website or mimic Workday/Greenhouse login screens. Always inspect the full browser address bar before uploading identity proof or entering account passwords on any external portal."
+        ]
+      },
+      {
+        "heading": "4. Compensation Estimates, Educational Guides & No Guarantee",
+        "paragraphs": [
+          "Compensation ranges, academic percentage cutoffs, interview syllabus topics, and hiring round counts discussed in Careerping preparation guides reflect typical industry hiring benchmarks and publicly verified notices. Final CTC structures, bond agreements, probation conditions, and posting locations vary across individual business units and candidate performance. Where an employer does not state compensation publicly, Careerping marks compensation transparently as undisclosed rather than guessing figures."
+        ]
+      },
+      {
+        "heading": "5. Reporting Broken Links, Corrections & Cybercrime Escalation",
+        "paragraphs": [
+          "If you discover an expired official requisition link, inaccurate qualification note, or suspect any entity is misusing Careerping's name, report the incident immediately through https://careerping.live/contact/ or email verify@careerping.live. Verified employer representatives seeking corrections or takedowns receive priority updates within 24 business hours. If you have experienced financial recruitment fraud or unauthorized impersonation in India, preserve payment screenshots and email headers and file an official complaint immediately at the National Cyber Crime Reporting Portal (https://cybercrime.gov.in) or call helpline 1930."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact Careerping - Editorial Support & Employer Verification",
+    "description": "Contact the Careerping Research & Verification Desk in Bengaluru for broken link reports, expired vacancy removals, employer corrections, or editorial feedback.",
+    "operatingLocation": "Bengaluru, Karnataka, India (Digital Editorial & Research Operations)",
+    "editorialEmail": "editorial@careerping.live",
+    "verificationEmail": "verify@careerping.live",
+    "sla": "24 to 48 Business Hours (Monday – Friday, 10:00 AM – 6:00 PM IST)",
+    "guidelines": [
+      "Broken or Closed Job Links: Include the Careerping URL (e.g. careerping.live/role-slug/) so our desk can archive and de-index closed portals immediately.",
+      "Official Employer Corrections & Removals: Representatives messaging from a verified corporate email domain receive priority updates within 24 hours.",
+      "Zero Resume Submissions: Please do NOT attach or paste resumes, Aadhaar/PAN numbers, or bank details in support messages—Careerping does not forward candidate applications to employers."
+    ]
+  }
+}

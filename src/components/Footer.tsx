@@ -10,10 +10,10 @@ export const Footer: React.FC = () => {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-300">
           <div className="flex items-center gap-2 text-teal-400">
             <ShieldCheck className="w-5 h-5 flex-shrink-0" />
-            <span className="font-semibold text-white">Fraud Prevention & Candidate Safety:</span>
+            <span className="font-semibold text-white">Fraud Prevention &amp; Candidate Safety:</span>
           </div>
           <p className="text-center md:text-left flex-1 text-slate-300">
-            Careerping never asks for application fees, registration charges, or personal banking info. We only link directly to official employer career pages. Beware of fraudulent emails or agents demanding money.
+            Careerping never asks for application fees, registration charges, or personal banking info. We link directly to official employer career portals.
           </p>
         </div>
       </div>
@@ -31,73 +31,93 @@ export const Footer: React.FC = () => {
               </span>
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
-              India's dedicated career alerts platform publishing verified job notifications for freshers, IT professionals, cybersecurity specialists, interns, and government job aspirants.
+              India&apos;s independent career alerts and preparation publication based in Bengaluru. Verified official job links, technical roadmaps, and ATS resume blueprints for graduates and professionals.
             </p>
           </div>
 
-          {/* Quick Categories */}
+          {/* All 8 Job Categories */}
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">
               Job Categories
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/category/it-software" className="hover:text-teal-400 transition-colors">
-                  IT & Software
+                <Link to="/category/it-software/" className="hover:text-teal-400 transition-colors">
+                  IT &amp; Software
                 </Link>
               </li>
               <li>
-                <Link to="/category/cybersecurity" className="hover:text-teal-400 transition-colors">
+                <Link to="/category/cybersecurity/" className="hover:text-teal-400 transition-colors">
                   Cybersecurity Jobs
                 </Link>
               </li>
               <li>
-                <Link to="/category/freshers" className="hover:text-teal-400 transition-colors">
-                  Freshers (2025/2026)
+                <Link to="/category/freshers/" className="hover:text-teal-400 transition-colors">
+                  Freshers Hiring
                 </Link>
               </li>
               <li>
-                <Link to="/category/internships" className="hover:text-teal-400 transition-colors">
+                <Link to="/category/internships/" className="hover:text-teal-400 transition-colors">
                   Paid Internships
                 </Link>
               </li>
               <li>
-                <Link to="/category/government-jobs" className="hover:text-teal-400 transition-colors">
-                  Government & PSU
+                <Link to="/category/government-jobs/" className="hover:text-teal-400 transition-colors">
+                  Government &amp; PSU
                 </Link>
               </li>
               <li>
-                <Link to="/category/work-from-home" className="hover:text-teal-400 transition-colors">
+                <Link to="/category/work-from-home/" className="hover:text-teal-400 transition-colors">
                   Remote / WFH Jobs
+                </Link>
+              </li>
+              <li>
+                <Link to="/category/banking-finance/" className="hover:text-teal-400 transition-colors">
+                  Banking &amp; Finance
+                </Link>
+              </li>
+              <li>
+                <Link to="/category/core-engineering/" className="hover:text-teal-400 transition-colors">
+                  Core Engineering
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Navigation */}
+          {/* Navigation & Guides */}
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">
-              Explore
+              Explore &amp; Guides
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/latest-jobs" className="hover:text-teal-400 transition-colors">
+                <Link to="/latest-jobs/" className="hover:text-teal-400 transition-colors">
                   All Active Vacancies
                 </Link>
               </li>
               <li>
-                <Link to="/guidance" className="hover:text-teal-400 transition-colors">
-                  Career Guidance
+                <Link to="/guidance/" className="hover:text-teal-400 transition-colors">
+                  Career Guidance Hub
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="hover:text-teal-400 transition-colors">
+                <Link to="/guidance/soc-analyst-career-roadmap-india/" className="hover:text-teal-400 transition-colors">
+                  SOC Analyst Roadmap
+                </Link>
+              </li>
+              <li>
+                <Link to="/guidance/ats-friendly-fresher-resume-blueprint/" className="hover:text-teal-400 transition-colors">
+                  ATS Resume Blueprint
+                </Link>
+              </li>
+              <li>
+                <Link to="/about/" className="hover:text-teal-400 transition-colors">
                   About Careerping
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-teal-400 transition-colors">
-                  Contact & Support
+                <Link to="/contact/" className="hover:text-teal-400 transition-colors">
+                  Contact &amp; Support
                 </Link>
               </li>
             </ul>
@@ -106,27 +126,22 @@ export const Footer: React.FC = () => {
           {/* Legal & Compliance */}
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">
-              Legal & Policies
+              Legal &amp; Policies
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/disclaimer" className="hover:text-teal-400 transition-colors">
-                  Job Disclaimer
+                <Link to="/disclaimer/" className="hover:text-teal-400 transition-colors">
+                  Job Disclaimer &amp; Anti-Fraud
                 </Link>
               </li>
               <li>
-                <Link to="/privacy-policy" className="hover:text-teal-400 transition-colors">
-                  Privacy Policy
+                <Link to="/privacy-policy/" className="hover:text-teal-400 transition-colors">
+                  Privacy Policy &amp; AdSense Notice
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="hover:text-teal-400 transition-colors">
-                  Terms & Conditions
-                </Link>
-              </li>
-              <li>
-                <Link to="/anti-fraud" className="hover:text-teal-400 transition-colors">
-                  Anti-Fraud Guidelines
+                <Link to="/terms/" className="hover:text-teal-400 transition-colors">
+                  Terms &amp; Conditions
                 </Link>
               </li>
             </ul>
@@ -135,9 +150,9 @@ export const Footer: React.FC = () => {
 
         {/* Bottom copyright */}
         <div className="border-t border-navy-800 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} Careerping. All rights reserved. Made for Indian job aspirants.</p>
-          <p className="flex items-center gap-1 text-slate-400">
-            Powered by Careerping
+          <p>© {new Date().getFullYear()} Careerping. All rights reserved. Bengaluru, India.</p>
+          <p className="text-slate-400">
+            Independent Career Research &amp; Verification Platform
           </p>
         </div>
       </div>

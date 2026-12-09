@@ -1,27 +1,35 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Briefcase, Menu, X, Shield, Search } from 'lucide-react';
+import { Briefcase, Menu, X, Shield, Search, ChevronDown } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const location = useLocation();
 
   const navLinks = [
     { label: 'Home', path: '/' },
-    { label: 'Latest Jobs', path: '/latest-jobs' },
-    { label: 'IT Jobs', path: '/category/it-software' },
-    { label: 'Freshers', path: '/category/freshers' },
-    { label: 'Internships', path: '/category/internships' },
-    { label: 'Govt Jobs', path: '/category/government-jobs' },
-    { label: 'Work From Home', path: '/category/work-from-home' },
-    { label: 'Career Guidance', path: '/guidance' },
-    { label: 'About', path: '/about' },
-    { label: 'Contact', path: '/contact' },
+    { label: 'Latest Jobs', path: '/latest-jobs/' },
+    { label: 'Career Guidance', path: '/guidance/' },
+    { label: 'About', path: '/about/' },
+    { label: 'Contact', path: '/contact/' },
+  ];
+
+  const categoryLinks = [
+    { label: 'IT & Software', path: '/category/it-software/' },
+    { label: 'Cybersecurity & SOC', path: '/category/cybersecurity/' },
+    { label: 'Freshers (0 Exp)', path: '/category/freshers/' },
+    { label: 'Paid Internships', path: '/category/internships/' },
+    { label: 'Government & PSU', path: '/category/government-jobs/' },
+    { label: 'Remote / WFH', path: '/category/work-from-home/' },
+    { label: 'Banking & Finance', path: '/category/banking-finance/' },
+    { label: 'Core Engineering', path: '/category/core-engineering/' },
   ];
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
+    const base = path.replace(/\/+$/, '');
+    return location.pathname.startsWith(base);
   };
 
   return (
@@ -63,7 +71,62 @@ export const Navbar: React.FC = () => {
 
           {/* Desktop Nav Links */}
           <nav className="hidden lg:flex items-center space-x-1">
-            {navLinks.map((link) => (
+            {navLinks.slice(0, 2).map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  isActive(link.path)
+                    ? 'text-teal-600 bg-teal-50 font-semibold'
+                    : 'text-surface-text hover:text-navy-700 hover:bg-slate-100'
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            {/* All 8 Categories Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setCategoriesOpen(true)}
+              onMouseLeave={() => setCategoriesOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setCategoriesOpen(!categoriesOpen)}
+                className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  location.pathname.startsWith('/category')
+                    ? 'text-teal-600 bg-teal-50 font-semibold'
+                    : 'text-surface-text hover:text-navy-700 hover:bg-slate-100'
+                }`}
+              >
+                <span>Job Categories</span>
+                <ChevronDown className="w-4 h-4" />
+              </button>
+
+              {categoriesOpen && (
+                <div className="absolute left-0 top-full pt-1 w-56 z-50">
+                  <div className="bg-white rounded-xl border border-slate-200 shadow-xl py-2">
+                    {categoryLinks.map((cat) => (
+                      <Link
+                        key={cat.path}
+                        to={cat.path}
+                        onClick={() => setCategoriesOpen(false)}
+                        className={`block px-4 py-2 text-xs font-semibold transition-colors ${
+                          isActive(cat.path)
+                            ? 'text-teal-700 bg-teal-50'
+                            : 'text-slate-700 hover:bg-slate-50 hover:text-teal-600'
+                        }`}
+                      >
+                        {cat.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {navLinks.slice(2).map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
@@ -81,7 +144,7 @@ export const Navbar: React.FC = () => {
           {/* Right Action */}
           <div className="hidden sm:flex items-center gap-3">
             <Link
-              to="/latest-jobs"
+              to="/latest-jobs/"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-teal-500 text-white hover:bg-teal-600 transition-all shadow-sm hover:shadow"
             >
               <Search className="w-4 h-4" />
@@ -104,7 +167,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile menu dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-6 space-y-1 shadow-lg">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-6 space-y-1 shadow-lg max-h-[85vh] overflow-y-auto">
           {navLinks.map((link) => (
             <Link
               key={link.path}
@@ -119,9 +182,26 @@ export const Navbar: React.FC = () => {
               {link.label}
             </Link>
           ))}
+
+          <div className="pt-2 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Categories
+          </div>
+          <div className="grid grid-cols-2 gap-1 px-1">
+            {categoryLinks.map((cat) => (
+              <Link
+                key={cat.path}
+                to={cat.path}
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-teal-600"
+              >
+                {cat.label}
+              </Link>
+            ))}
+          </div>
+
           <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
             <Link
-              to="/latest-jobs"
+              to="/latest-jobs/"
               onClick={() => setMobileMenuOpen(false)}
               className="w-full text-center py-2.5 px-4 rounded-lg bg-teal-500 text-white font-semibold text-sm hover:bg-teal-600"
             >

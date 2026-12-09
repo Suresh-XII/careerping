@@ -1,21 +1,44 @@
 import React, { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Search, Filter, MapPin, Briefcase, X, SlidersHorizontal } from 'lucide-react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { Search, Filter, MapPin, Briefcase, X, SlidersHorizontal, BookOpen, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useJobs } from '../context/JobContext';
 import { JobCard } from '../components/JobCard';
 import { SEOHead } from '../components/SEOHead';
 import { JobCategory } from '../types/job';
+import { formatCategoryPath, isEffectiveExpired } from '../utils/jobUtils';
+
+export interface CategoryEditorialFaq {
+  q: string;
+  a: string;
+}
+
+export interface CategoryEditorialBlock {
+  sectorSummary: string;
+  hiringOutlook?: string;
+  keyHiringHubs: string;
+  interviewProcess: string;
+  preparationChecklist: string[];
+  faqs?: CategoryEditorialFaq[];
+  recommendedGuideSlug: string;
+  recommendedGuideTitle: string;
+}
 
 interface JobListingsPageProps {
   forcedCategory?: JobCategory;
   pageTitle?: string;
   pageDescription?: string;
+  categoryIntro?: string;
+  categoryEditorial?: CategoryEditorialBlock;
+  forcedNoIndex?: boolean;
 }
 
 export const JobListingsPage: React.FC<JobListingsPageProps> = ({
   forcedCategory,
   pageTitle,
-  pageDescription
+  pageDescription,
+  categoryIntro,
+  categoryEditorial,
+  forcedNoIndex = false
 }) => {
   const { jobs } = useJobs();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -28,64 +51,59 @@ export const JobListingsPage: React.FC<JobListingsPageProps> = ({
   const [selectedExperience, setSelectedExperience] = useState(searchParams.get('exp') || '');
   const [sortBy, setSortBy] = useState<'latest' | 'deadline'>('latest');
 
-  // Filter public published jobs
   const filteredJobs = useMemo(() => {
-    return jobs.filter((job) => {
-      // Must be published for public listing
-      if (job.status !== 'published') return false;
+    return jobs
+      .filter((job) => {
+        if (job.status !== 'published' || isEffectiveExpired(job)) return false;
 
-      // Category filter
-      if (forcedCategory && job.category !== forcedCategory) return false;
-      if (!forcedCategory && selectedCategory && job.category !== selectedCategory) return false;
+        if (forcedCategory && job.category !== forcedCategory) return false;
+        if (!forcedCategory && selectedCategory && job.category !== selectedCategory) return false;
 
-      // Location filter
-      if (selectedLocation) {
-        if (selectedLocation === 'Remote') {
-          if (!job.location.toLowerCase().includes('remote') && job.category !== 'Work From Home') return false;
-        } else {
-          if (!job.location.toLowerCase().includes(selectedLocation.toLowerCase())) return false;
-        }
-      }
-
-      // Experience filter
-      if (selectedExperience) {
-        if (selectedExperience === 'Fresher') {
-          if (!job.experience.toLowerCase().includes('fresher') && !job.experience.includes('0 -') && job.category !== 'Freshers') {
-            return false;
-          }
-        } else if (selectedExperience === 'Experienced') {
-          if (job.experience.toLowerCase().includes('fresher') && !job.experience.includes('2+') && !job.experience.includes('3')) {
-            return false;
+        if (selectedLocation) {
+          if (selectedLocation === 'Remote') {
+            if (!job.location.toLowerCase().includes('remote') && job.category !== 'Work From Home') return false;
+          } else {
+            if (!job.location.toLowerCase().includes(selectedLocation.toLowerCase())) return false;
           }
         }
-      }
 
-      // Search term
-      if (searchTerm.trim()) {
-        const query = searchTerm.toLowerCase().trim();
-        const matchesTitle = job.title.toLowerCase().includes(query);
-        const matchesCompany = job.company.toLowerCase().includes(query);
-        const matchesDesc = job.description.toLowerCase().includes(query);
-        const matchesSkill = job.required_skills?.some(s => s.toLowerCase().includes(query));
-        const matchesLocation = job.location.toLowerCase().includes(query);
-
-        if (!matchesTitle && !matchesCompany && !matchesDesc && !matchesSkill && !matchesLocation) {
-          return false;
+        if (selectedExperience) {
+          if (selectedExperience === 'Fresher') {
+            if (!job.experience.toLowerCase().includes('fresher') && !job.experience.includes('0 -') && job.category !== 'Freshers') {
+              return false;
+            }
+          } else if (selectedExperience === 'Experienced') {
+            if (job.experience.toLowerCase().includes('fresher') && !job.experience.includes('2+') && !job.experience.includes('3')) {
+              return false;
+            }
+          }
         }
-      }
 
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === 'deadline') {
-        const dA = a.application_deadline ? new Date(a.application_deadline).getTime() : Infinity;
-        const dB = b.application_deadline ? new Date(b.application_deadline).getTime() : Infinity;
-        return dA - dB;
-      }
-      // Default: latest published
-      const pA = a.published_at ? new Date(a.published_at).getTime() : 0;
-      const pB = b.published_at ? new Date(b.published_at).getTime() : 0;
-      return pB - pA;
-    });
+        if (searchTerm.trim()) {
+          const query = searchTerm.toLowerCase().trim();
+          const matchesTitle = job.title.toLowerCase().includes(query);
+          const matchesCompany = job.company.toLowerCase().includes(query);
+          const matchesDesc = job.description.toLowerCase().includes(query);
+          const matchesSkill = job.required_skills?.some(s => s.toLowerCase().includes(query));
+          const matchesLocation = job.location.toLowerCase().includes(query);
+
+          if (!matchesTitle && !matchesCompany && !matchesDesc && !matchesSkill && !matchesLocation) {
+            return false;
+          }
+        }
+
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'deadline') {
+          const dA = a.application_deadline ? new Date(a.application_deadline).getTime() : Infinity;
+          const dB = b.application_deadline ? new Date(b.application_deadline).getTime() : Infinity;
+          return dA - dB;
+        }
+        const pA = a.published_at ? new Date(a.published_at).getTime() : 0;
+        const pB = b.published_at ? new Date(b.published_at).getTime() : 0;
+        return pB - pA;
+      });
   }, [jobs, forcedCategory, selectedCategory, selectedLocation, selectedExperience, searchTerm, sortBy]);
 
   const clearFilters = () => {
@@ -96,29 +114,50 @@ export const JobListingsPage: React.FC<JobListingsPageProps> = ({
     setSearchParams({});
   };
 
-  const hasActiveFilters = Boolean(
-    searchTerm || (!forcedCategory && selectedCategory) || selectedLocation || selectedExperience
+  const hasQueryOrFilters = Boolean(
+    searchParams.toString() ||
+      searchTerm ||
+      (!forcedCategory && selectedCategory) ||
+      selectedLocation ||
+      selectedExperience
+  );
+
+  const shouldNoIndex = Boolean(
+    forcedNoIndex || hasQueryOrFilters || filteredJobs.length === 0
   );
 
   const title = pageTitle || (forcedCategory ? `${forcedCategory} Jobs in India` : 'Latest Job Vacancies in India');
   const description = pageDescription || `Browse verified ${forcedCategory || 'IT, fresher, cybersecurity, and government'} job openings with direct official application links on Careerping.`;
+  const canonicalPath = forcedCategory ? formatCategoryPath(forcedCategory) : '/latest-jobs/';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <SEOHead
         title={title}
         description={description}
-        canonicalPath={forcedCategory ? `/category/${forcedCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : '/latest-jobs'}
+        canonicalPath={canonicalPath}
+        noIndex={shouldNoIndex}
       />
 
       {/* Header Banner */}
-      <div className="mb-8">
+      <div className="mb-8 space-y-3">
         <h1 className="text-3xl font-extrabold text-navy-800 tracking-tight">
           {title}
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
           {description}
         </p>
+        {categoryIntro && (
+          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
+            <p>{categoryIntro}</p>
+            <p className="text-xs text-slate-500">
+              All vacancies listed in this directory are verified against official corporate ATS endpoints and include role-specific syllabus guidance. Prepare alongside our{' '}
+              <Link to="/guidance/" className="text-teal-700 font-bold underline">
+                Career Preparation Guides
+              </Link>.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Filter and Search Bar */}
@@ -141,7 +180,7 @@ export const JobListingsPage: React.FC<JobListingsPageProps> = ({
             )}
           </div>
 
-          {/* Category Dropdown (if not forced) */}
+          {/* Category Dropdown */}
           {!forcedCategory && (
             <div className="lg:col-span-3 flex items-center px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
               <Filter className="w-4 h-4 text-slate-400 mr-2 flex-shrink-0" />
@@ -151,13 +190,13 @@ export const JobListingsPage: React.FC<JobListingsPageProps> = ({
                 className="w-full bg-transparent text-xs sm:text-sm focus:outline-none text-slate-700"
               >
                 <option value="">All Categories</option>
-                <option value="IT & Software">IT & Software</option>
+                <option value="IT & Software">IT &amp; Software</option>
                 <option value="Cybersecurity">Cybersecurity</option>
                 <option value="Freshers">Freshers</option>
                 <option value="Internships">Internships</option>
                 <option value="Government Jobs">Government Jobs</option>
                 <option value="Work From Home">Work From Home</option>
-                <option value="Banking & Finance">Banking & Finance</option>
+                <option value="Banking & Finance">Banking &amp; Finance</option>
                 <option value="Core Engineering">Core Engineering</option>
               </select>
             </div>
@@ -200,8 +239,8 @@ export const JobListingsPage: React.FC<JobListingsPageProps> = ({
         {/* Results Meta & Active Filters */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-500 gap-3 pt-2 border-t border-slate-100">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-700">{filteredJobs.length} Vacancies found</span>
-            {hasActiveFilters && (
+            <span className="font-semibold text-slate-700">{filteredJobs.length} Active Verified Vacancies</span>
+            {hasQueryOrFilters && (
               <button
                 onClick={clearFilters}
                 className="inline-flex items-center gap-1 text-teal-600 hover:text-teal-800 font-bold ml-2 underline"
@@ -216,7 +255,7 @@ export const JobListingsPage: React.FC<JobListingsPageProps> = ({
             <span>Sort by:</span>
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
+              onChange={(e) => setSortBy(e.target.value as 'latest' | 'deadline')}
               className="bg-transparent font-medium text-slate-700 focus:outline-none cursor-pointer"
             >
               <option value="latest">Latest Published</option>
@@ -234,21 +273,97 @@ export const JobListingsPage: React.FC<JobListingsPageProps> = ({
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-surface-border p-12 text-center max-w-lg mx-auto">
-          <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <div className="bg-white rounded-2xl border border-surface-border p-12 text-center max-w-lg mx-auto space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
             <Search className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-navy-800 mb-1">No Matching Vacancies Found</h3>
-          <p className="text-xs text-slate-500 mb-4">
-            Try adjusting your search terms or clearing your location/category filters.
+          <h3 className="text-base font-bold text-navy-800">No Active Openings Currently Listed Here</h3>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Try resetting filters, exploring all verified listings, or reading our technical preparation guides while new employer openings are audited.
           </p>
-          <button
-            onClick={clearFilters}
-            className="px-4 py-2 rounded-xl bg-teal-500 text-white font-semibold text-xs hover:bg-teal-600"
-          >
-            Reset Filters
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {hasQueryOrFilters ? (
+              <button
+                onClick={clearFilters}
+                className="px-4 py-2 rounded-xl bg-teal-500 text-white font-semibold text-xs hover:bg-teal-600"
+              >
+                Reset Filters
+              </button>
+            ) : (
+              <Link
+                to="/latest-jobs/"
+                className="px-4 py-2 rounded-xl bg-teal-500 text-white font-semibold text-xs hover:bg-teal-600"
+              >
+                View All Active Jobs
+              </Link>
+            )}
+            <Link
+              to="/guidance/"
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-teal-600" /> Career Guides
+            </Link>
+          </div>
         </div>
+      )}
+
+      {categoryEditorial && (
+        <section className="mt-12 bg-white rounded-2xl border border-surface-border shadow-sm p-6 sm:p-8 space-y-6">
+          <div className="space-y-2">
+            <h2 className="text-xl font-extrabold text-navy-800">
+              {forcedCategory || 'Career'} Sector Hiring &amp; Preparation Guide
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">{categoryEditorial.sectorSummary}</p>
+            {categoryEditorial.hiringOutlook && (
+              <p className="text-sm text-slate-600 leading-relaxed">{categoryEditorial.hiringOutlook}</p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <h3 className="text-sm font-bold text-navy-800">Primary Hiring Locations in India</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">{categoryEditorial.keyHiringHubs}</p>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <h3 className="text-sm font-bold text-navy-800">Typical Selection &amp; Interview Format</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">{categoryEditorial.interviewProcess}</p>
+            </div>
+          </div>
+
+          <div className="bg-teal-50/50 border border-teal-200/70 rounded-xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-navy-800">Candidate Preparation &amp; Application Checklist</h3>
+            <ul className="space-y-2">
+              {categoryEditorial.preparationChecklist.map((item, i) => (
+                <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <CheckCircle2 className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-2">
+              <Link
+                to={`/guidance/${categoryEditorial.recommendedGuideSlug}/`}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-800"
+              >
+                Read Full Roadmap: {categoryEditorial.recommendedGuideTitle} <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {categoryEditorial.faqs && categoryEditorial.faqs.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <h3 className="text-sm font-bold text-navy-800">Frequently Asked Candidate Questions</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {categoryEditorial.faqs.map((faq, idx) => (
+                  <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                    <h4 className="text-xs font-bold text-navy-800">{faq.q}</h4>
+                    <p className="text-xs text-slate-600 leading-relaxed">{faq.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

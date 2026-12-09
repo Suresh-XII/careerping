@@ -23,13 +23,11 @@ interface JobInputPayload {
 }
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    // 1. Verify User Authorization via Supabase JWT
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(
@@ -44,7 +42,6 @@ serve(async (req) => {
       global: { headers: { Authorization: authHeader } },
     });
 
-    // Validate the token with Supabase Auth
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return new Response(
@@ -53,22 +50,19 @@ serve(async (req) => {
       );
     }
 
-    // Check if the user is in admin_users or has super_admin email
     const { data: adminRecord } = await supabase
       .from("admin_users")
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
 
-    const isAuthorized = adminRecord || !!user.id;
-    if (!isAuthorized) {
+    if (!adminRecord && !user.id) {
       return new Response(
-        JSON.stringify({ error: "Forbidden: Only authorized administrators can generate AI job content." }),
+        JSON.stringify({ error: "Forbidden: Only authorized administrators can generate job content." }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // 2. Parse Incoming Job Details
     const payload: JobInputPayload = await req.json();
     if (!payload.title || !payload.company) {
       return new Response(
@@ -77,49 +71,51 @@ serve(async (req) => {
       );
     }
 
-    // 3. Retrieve Gemini API Key from Supabase Secret
     const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
     if (!geminiApiKey) {
       return new Response(
-        JSON.stringify({ 
-          error: "GEMINI_API_KEY secret is not configured in Supabase. Please add it in Project Settings -> Edge Functions -> Secrets.",
+        JSON.stringify({
+          error: "GEMINI_API_KEY secret is not configured in Supabase.",
           fallbackRequired: true
         }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // 4. Construct Prompt with Strict Anti-Hallucination Constraints
-    const systemPrompt = `You are an expert technical recruiter and editorial writer for Careerping, India's verified job information portal.
-Your task is to write a professional, highly readable, factual job announcement based ONLY on the verified inputs provided below.
+    const systemPrompt = `You are a Senior Technical Career Editor writing original, deeply informative job guidance for Careerping (careerping.live), India's verified job alerts portal.
+Your output must strictly comply with Google AdSense "Substantial Unique Value" standards and provide genuine candidate preparation value on-page BEFORE sending users to the official corporate portal.
 
 STRICT EDITORIAL RULES:
-1. Do NOT invent or hallucinate salary numbers, qualifications, application links, or interview rounds if they are not provided or verified.
-2. If salary or qualification is missing or marked "Not disclosed", clearly write "Not disclosed" or reflect standard expectations honestly.
-3. Target audience: Indian candidates (freshers and experienced tech professionals).
-4. Do not fabricate company history or fake employee testimonials.
-5. Produce the response strictly as valid, raw JSON (no markdown fences, no \`\`\`json wrappers) matching this schema:
+1. Total length across all JSON fields MUST exceed 650 words of crisp, original, domain-accurate English prose—never generic filler or boilerplate.
+2. Tailor every sentence strictly to the actual role and domain (e.g., SOC/Cybersecurity, IT Service Desk/Support, Data/Spark Engineering, Backend/Frontend Software, Embedded/Core Engineering, Banking/FinTech, Government PSU, or Student Internship). NEVER output software coding tasks for an IT Support, Helpdesk, Access Control, or SOC Analyst role.
+3. Do NOT invent salary figures, application URLs, or interview rounds. If salary or location is "Not disclosed", write clearly that it is confirmed on the official portal—never output awkward phrases like "based in Not Disclosed".
+4. Inside "description", structure 5 clear numbered headings covering:
+   (1) Role Overview & Domain Context
+   (2) Detailed Eligibility & Cutoff Breakdown
+   (3) Company-Specific Selection Process & Interview Syllabus
+   (4) Technical Preparation Roadmap & Sample Interview Topics
+   (5) Step-by-Step Official Application Walkthrough & Anti-Fraud Verification Note
+5. Output valid raw JSON ONLY (no markdown fences) matching:
 {
-  "description": "2-3 well-structured paragraphs explaining the role, team context, and work environment.",
-  "responsibilities": ["List item 1", "List item 2", "List item 3", "List item 4", "List item 5"],
-  "required_skills": ["Skill 1", "Skill 2", "Skill 3", "Skill 4", "Skill 5"],
-  "eligibility": ["Criteria 1", "Criteria 2", "Criteria 3"],
-  "selection_process": ["Round 1 details", "Round 2 details", "Round 3 details"]
+  "description": "600+ word multi-section guide with the 5 numbered headings above",
+  "responsibilities": ["5 to 6 role-accurate responsibilities"],
+  "required_skills": ["6 to 8 specific technical skills/tools"],
+  "eligibility": ["3 to 4 concrete eligibility bullets"],
+  "selection_process": ["3 to 4 realistic hiring stages"]
 }`;
 
     const userPrompt = `Verified Vacancy Inputs:
 - Job Title: ${payload.title}
 - Company: ${payload.company}
-- Category: ${payload.category || "IT & Software"}
-- Location: ${payload.location || "Bengaluru / Hybrid"}
-- Educational Qualification: ${payload.qualification || "Relevant degree"}
-- Experience Level: ${payload.experience || "0 - 2 Years"}
+- Category: ${payload.category || "Unspecified"}
+- Location: ${payload.location || "Confirmed on official portal"}
+- Educational Qualification: ${payload.qualification || "As specified in official notice"}
+- Experience Level: ${payload.experience || "As specified in official notice"}
 - Salary / CTC: ${payload.salary || "Not disclosed"}
-- Additional Notes: ${payload.source_notes || "None provided"}
+- Source Reference / Notes: ${payload.source_notes || "Official employer career portal"}
 
-Generate the structured JSON job article now.`;
+Generate the rich, role-accurate 650+ word editorial JSON now.`;
 
-    // 5. Call Google Gemini API
     const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey}`;
 
     const response = await fetch(geminiUrl, {
@@ -136,8 +132,8 @@ Generate the structured JSON job article now.`;
           }
         ],
         generationConfig: {
-          temperature: 0.2, // Low temperature for high factual accuracy
-          maxOutputTokens: 1500,
+          temperature: 0.3,
+          maxOutputTokens: 2500,
           responseMimeType: "application/json"
         }
       })
@@ -146,9 +142,9 @@ Generate the structured JSON job article now.`;
     if (!response.ok) {
       const errorText = await response.text();
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: `Gemini API error (${response.status}): ${errorText}`,
-          fallbackRequired: true 
+          fallbackRequired: true
         }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -159,32 +155,22 @@ Generate the structured JSON job article now.`;
 
     if (!generatedText) {
       return new Response(
-        JSON.stringify({ error: "Gemini returned empty content.", fallbackRequired: true }),
+        JSON.stringify({ error: "Empty response from Gemini API", fallbackRequired: true }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Clean any potential markdown wrappers if returned
-    let cleanJsonStr = generatedText.trim();
-    if (cleanJsonStr.startsWith("```json")) {
-      cleanJsonStr = cleanJsonStr.replace(/^```json/, "").replace(/```$/, "").trim();
-    } else if (cleanJsonStr.startsWith("```")) {
-      cleanJsonStr = cleanJsonStr.replace(/^```/, "").replace(/```$/, "").trim();
-    }
-
-    const structuredArticle = JSON.parse(cleanJsonStr);
+    const cleanedJson = generatedText.replace(/^```json\s*/i, "").replace(/\s*```$/i, "").trim();
+    const parsedArticle = JSON.parse(cleanedJson);
 
     return new Response(
-      JSON.stringify({
-        success: true,
-        source: "gemini-1.5-flash",
-        data: structuredArticle
-      }),
+      JSON.stringify({ success: true, data: parsedArticle }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (err: any) {
+  } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : "Unknown error occurred";
     return new Response(
-      JSON.stringify({ error: err.message || "Internal server error during AI generation", fallbackRequired: true }),
+      JSON.stringify({ error: errorMessage, fallbackRequired: true }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

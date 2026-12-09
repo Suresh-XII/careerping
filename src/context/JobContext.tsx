@@ -2,11 +2,11 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { Job, JobStatus } from '../types/job';
 import { INITIAL_JOBS } from '../data/mockJobs';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { 
-  fetchPublicJobsFromSupabase, 
-  fetchAdminJobsFromSupabase, 
-  insertJobInSupabase, 
-  updateJobInSupabase, 
+import {
+  fetchPublicJobsFromSupabase,
+  fetchAdminJobsFromSupabase,
+  insertJobInSupabase,
+  updateJobInSupabase,
   deleteJobFromSupabase,
   loginAdminWithSupabase,
   logoutAdminFromSupabase,
@@ -14,6 +14,7 @@ import {
   sanitizeJobData,
   AdminProfile
 } from '../services/supabaseService';
+import { isJobDeadlinePassed, isVerifiedPublicApplyUrl, sanitizeSlug } from '../utils/jobUtils';
 
 interface JobContextType {
   jobs: Job[];
@@ -34,23 +35,32 @@ interface JobContextType {
 
 const JobContext = createContext<JobContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'careerping_jobs_v1';
+const LEGACY_STORAGE_KEY = 'careerping_jobs_v1';
+const STORAGE_KEY = 'careerping_jobs_v2';
 const AUTH_KEY = 'careerping_auth_admin';
 
 export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [jobs, setJobs] = useState<Job[]>(() => {
     try {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map(sanitizeJobData);
+          return parsed
+            .filter((j: Job) => j.status === 'published' && isVerifiedPublicApplyUrl(j.apply_url))
+            .map(sanitizeJobData)
+            .map((j: Job) =>
+              isJobDeadlinePassed(j.application_deadline)
+                ? { ...j, status: 'expired' as JobStatus }
+                : j
+            );
         }
       }
     } catch {
-      // Fallback
+      // Ignore storage read failures
     }
-    return INITIAL_JOBS.map(sanitizeJobData);
+    return isSupabaseConfigured ? [] : INITIAL_JOBS;
   });
 
   const [currentUser, setCurrentUser] = useState<AdminProfile | null>(() => {
@@ -65,39 +75,37 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return null;
   });
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
 
-  // Sync with Supabase on mount
   const loadJobs = useCallback(async (isAdmin: boolean) => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured) {
+      setIsLoading(false);
+      return;
+    }
 
     setIsLoading(true);
     try {
       if (isAdmin) {
         const { data } = await fetchAdminJobsFromSupabase();
-        if (data && data.length > 0) {
-          const merged = [...data];
-          for (const initJob of INITIAL_JOBS) {
-            if (!merged.some(j => j.slug === initJob.slug || j.id === initJob.id)) {
-              merged.push(initJob);
-            }
-          }
-          const sanitized = merged.map(sanitizeJobData);
+        if (data) {
+          const sanitized = data.map(sanitizeJobData);
           setJobs(sanitized);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
         }
       } else {
         const { data } = await fetchPublicJobsFromSupabase();
-        if (data && data.length > 0) {
-          const merged = [...data];
-          for (const initJob of INITIAL_JOBS) {
-            if (!merged.some(j => j.slug === initJob.slug || j.id === initJob.id)) {
-              merged.push(initJob);
-            }
-          }
-          const sanitized = merged.map(sanitizeJobData);
-          setJobs(sanitized);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+        if (data) {
+          // Only verified published non-aggregator records from Supabase; auto-flag passed deadlines as expired
+          const normalized = data
+            .filter(j => j.status === 'published' && isVerifiedPublicApplyUrl(j.apply_url))
+            .map(sanitizeJobData)
+            .map(j =>
+              isJobDeadlinePassed(j.application_deadline)
+                ? { ...j, status: 'expired' as JobStatus }
+                : j
+            );
+          setJobs(normalized);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
         }
       }
     } catch (e) {
@@ -109,7 +117,6 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     if (isSupabaseConfigured) {
-      // Check current active session in Supabase Auth
       supabase.auth.getSession().then(async ({ data: { session } }) => {
         if (session?.user) {
           const profile = await verifyAdminAuthorization(session.user.id, session.user.email);
@@ -123,7 +130,6 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         loadJobs(false);
       });
 
-      // Listen for auth state changes
       const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
         if (session?.user) {
           const profile = await verifyAdminAuthorization(session.user.id, session.user.email);
@@ -145,7 +151,6 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [loadJobs]);
 
-  // Persist jobs to local storage
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
@@ -156,7 +161,6 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const loginAsAdmin = async (email: string, password?: string): Promise<{ success: boolean; error?: string }> => {
     if (isSupabaseConfigured && password) {
-      // Real Supabase Auth + Database RLS Authorization
       const { user, error } = await loginAdminWithSupabase(email, password);
       if (error || !user) {
         return { success: false, error: error || 'Authentication failed' };
@@ -167,7 +171,6 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { success: true };
     }
 
-    // Local Development Fallback
     const adminUser: AdminProfile = {
       id: 'admin-uuid-001',
       email: email.trim().toLowerCase(),
@@ -184,11 +187,20 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     setCurrentUser(null);
     localStorage.removeItem(AUTH_KEY);
+    await loadJobs(false);
   };
 
   const getJobBySlug = (slug: string) => {
-    const cleanSlug = slug.toLowerCase().trim();
-    return jobs.find((j) => j.slug.toLowerCase() === cleanSlug);
+    const cleanSlug = slug.toLowerCase().trim().replace(/\/+$/, '');
+    const found = jobs.find((j) => j.slug.toLowerCase() === cleanSlug);
+    if (!found) return undefined;
+    // Draft listings are never accessible publicly
+    if (found.status === 'draft' && !currentUser) {
+      return undefined;
+    }
+    return isJobDeadlinePassed(found.application_deadline)
+      ? { ...found, status: 'expired' as JobStatus }
+      : found;
   };
 
   const checkDuplicate = (sourceUrl?: string, company?: string, title?: string): Job | undefined => {
@@ -211,14 +223,8 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addJob = async (jobData: Omit<Job, 'id' | 'created_at' | 'updated_at'>) => {
-    let finalSlug = jobData.slug?.toLowerCase().trim();
-    if (!finalSlug) {
-      finalSlug = `${jobData.company}-${jobData.title}`
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-    }
-    finalSlug = finalSlug.slice(0, 50).replace(/-+$/, '');
+    let finalSlug = sanitizeSlug(jobData.slug || `${jobData.company}-${jobData.title}`, 50);
+    if (!finalSlug) finalSlug = `job-${Date.now().toString().slice(-6)}`;
 
     const existingSlug = jobs.find(j => j.slug === finalSlug);
     if (existingSlug) {
@@ -267,9 +273,9 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setJobs(prev =>
       prev.map(j => {
         if (j.id === id) {
-          const published_at = 
-            updates.status === 'published' && !j.published_at 
-              ? now 
+          const published_at =
+            updates.status === 'published' && !j.published_at
+              ? now
               : updates.published_at ?? j.published_at;
 
           return {
@@ -317,7 +323,7 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const purgeExpiredJobs = async (): Promise<number> => {
-    const expired = jobs.filter(j => j.status === 'expired');
+    const expired = jobs.filter(j => j.status === 'expired' || isJobDeadlinePassed(j.application_deadline));
     for (const j of expired) {
       await deleteJob(j.id);
     }

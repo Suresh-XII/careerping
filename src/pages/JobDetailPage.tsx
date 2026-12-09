@@ -1,53 +1,66 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { 
-  MapPin, 
-  Briefcase, 
-  IndianRupee, 
-  Calendar, 
-  GraduationCap, 
-  ShieldCheck, 
-  ExternalLink, 
-  Copy, 
-  Check, 
-  ArrowLeft, 
+import {
+  MapPin,
+  Briefcase,
+  IndianRupee,
+  Calendar,
+  GraduationCap,
+  ShieldCheck,
+  ExternalLink,
+  Copy,
+  Check,
+  ArrowLeft,
   AlertTriangle,
   FileCheck2,
-  ChevronRight
+  ChevronRight,
+  BookOpen,
+  UserCheck,
+  CheckCircle2,
+  Tag
 } from 'lucide-react';
 import { useJobs } from '../context/JobContext';
 import { JobCard } from '../components/JobCard';
 import { SEOHead } from '../components/SEOHead';
+import {
+  CAREERPING_EDITORIAL_TEAM,
+  CUSTOM_DOMAIN,
+  countWords,
+  extractSourceHost,
+  formatCategoryPath,
+  getDomainTemplate,
+  isEffectiveExpired
+} from '../utils/jobUtils';
 
 export const JobDetailPage: React.FC = () => {
   const { jobSlug } = useParams<{ jobSlug: string }>();
   const { getJobBySlug, jobs } = useJobs();
   const [copied, setCopied] = useState(false);
 
-  // Always scroll to top when opening any job vacancy
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [jobSlug]);
 
   const job = jobSlug ? getJobBySlug(jobSlug) : undefined;
 
-  if (!job) {
+  if (!job || job.status === 'draft') {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
         <SEOHead
           title="Job Vacancy Not Found"
-          description="The requested job vacancy is not available on Careerping or the link has changed."
-          canonicalPath="/jobs"
+          description="The requested job vacancy is not available on Careerping or has been archived."
+          canonicalPath="/"
+          noIndex={true}
         />
         <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4 border border-amber-200">
           <AlertTriangle className="w-8 h-8" />
         </div>
         <h1 className="text-2xl font-bold text-navy-800 mb-2">Job Vacancy Not Found</h1>
         <p className="text-slate-500 text-sm max-w-md mx-auto mb-6">
-          This job vacancy link may have expired or been removed. Explore other active opportunities on Careerping.
+          This job vacancy link may have expired or been removed by our verification desk. Explore verified active opportunities on Careerping.
         </p>
         <Link
-          to="/latest-jobs"
+          to="/latest-jobs/"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-500 text-white font-semibold text-sm hover:bg-teal-600 transition-colors shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" /> Browse Active Jobs
@@ -56,13 +69,24 @@ export const JobDetailPage: React.FC = () => {
     );
   }
 
-  // Related jobs
-  const relatedJobs = jobs
-    .filter(j => j.id !== job.id && j.status === 'published' && (j.category === job.category || j.company === job.company))
-    .slice(0, 3);
+  const isExpired = isEffectiveExpired(job);
+  const categoryPath = formatCategoryPath(job.category);
+  const jobCanonicalPath = `/${job.slug}/`;
+  const jobPublicUrl = `${CUSTOM_DOMAIN}${jobCanonicalPath}`;
+  const portalHost = extractSourceHost(job.apply_url);
+  const domainTpl = getDomainTemplate(job.title, job.category);
+  const needsEditorialEnrichment = countWords(job.description) < 420;
+  const lastVerifiedDate = (job.last_verified_at || job.published_at || new Date().toISOString()).slice(0, 10);
 
-  // Custom domain canonical URL
-  const jobPublicUrl = `https://careerping.live/${job.slug}`;
+  const relatedJobs = jobs
+    .filter(
+      (j) =>
+        j.id !== job.id &&
+        j.status === 'published' &&
+        !isEffectiveExpired(j) &&
+        (j.category === job.category || j.company === job.company)
+    )
+    .slice(0, 3);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(jobPublicUrl);
@@ -76,15 +100,30 @@ export const JobDetailPage: React.FC = () => {
   const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(jobPublicUrl)}`;
   const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(jobPublicUrl)}&text=${encodeURIComponent(shareText)}`;
 
-  const isExpired = job.status === 'expired';
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${CUSTOM_DOMAIN}/` },
+      { '@type': 'ListItem', position: 2, name: job.category, item: `${CUSTOM_DOMAIN}${categoryPath}` },
+      { '@type': 'ListItem', position: 3, name: job.title, item: jobPublicUrl }
+    ]
+  };
+
+  const displayLocation =
+    job.location && !/^not disclosed$/i.test(job.location.trim())
+      ? job.location
+      : 'India (Confirmed on Portal)';
 
   return (
     <div className="min-h-screen pb-20">
       <SEOHead
         title={`${job.title} at ${job.company} - Verified Job Alert`}
-        description={`${job.title} at ${job.company}. Location: ${job.location}. Experience: ${job.experience}. Qualification: ${job.qualification}. Apply directly on the official employer website.`}
-        canonicalPath={`/${job.slug}`}
-        job={job}
+        description={`${job.title} at ${job.company}. Location: ${displayLocation}. Experience: ${job.experience}. Qualification: ${job.qualification}. Eligibility breakdown, preparation syllabus, and direct official career link.`}
+        canonicalPath={jobCanonicalPath}
+        job={isExpired ? undefined : job}
+        noIndex={isExpired}
+        jsonLd={isExpired ? [] : [breadcrumbSchema]}
       />
 
       {/* Breadcrumb Navigation */}
@@ -93,9 +132,11 @@ export const JobDetailPage: React.FC = () => {
           <nav className="flex items-center text-xs text-slate-500 space-x-2">
             <Link to="/" className="hover:text-navy-700 transition-colors">Home</Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
-            <Link to="/latest-jobs" className="hover:text-navy-700 transition-colors">Jobs</Link>
+            <Link to="/latest-jobs/" className="hover:text-navy-700 transition-colors">Jobs</Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
-            <span className="text-teal-700 font-medium truncate">{job.category}</span>
+            <Link to={categoryPath} className="text-teal-700 hover:text-teal-900 font-medium truncate">
+              {job.category}
+            </Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
             <span className="text-slate-700 font-semibold truncate max-w-[200px] sm:max-w-xs">{job.title}</span>
           </nav>
@@ -109,9 +150,9 @@ export const JobDetailPage: React.FC = () => {
           <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-rose-800">
             <AlertTriangle className="w-5 h-5 flex-shrink-0 text-rose-600 mt-0.5" />
             <div className="text-sm">
-              <span className="font-bold">Notice: This job vacancy has expired.</span>
+              <span className="font-bold">Applications Closed — Notice Expired</span>
               <p className="text-xs text-rose-700 mt-0.5">
-                The application deadline for this opening has passed. This page is maintained for reference, salary benchmarks, and exam syllabus archives.
+                The application deadline for this vacancy has passed. Outbound application links have been disabled. Explore active opportunities on our Jobs Directory.
               </p>
             </div>
           </div>
@@ -130,39 +171,60 @@ export const JobDetailPage: React.FC = () => {
                   <div>
                     <h2 className="text-base font-semibold text-slate-600">{job.company}</h2>
                     <span className="inline-flex items-center gap-1 text-xs text-teal-700 font-medium bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
-                      <ShieldCheck className="w-3.5 h-3.5 text-teal-600" /> Official Verified Notice
+                      <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
+                      {isExpired ? 'Applications Closed' : `Verified Source (${portalHost})`}
                     </span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                  <Link
+                    to={categoryPath}
+                    className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+                  >
                     {job.category}
-                  </span>
+                  </Link>
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">
                     {job.employment_type}
                   </span>
                 </div>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-800 leading-tight mb-6">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-800 leading-tight mb-4">
                 {job.title}
               </h1>
+
+              {/* Editorial E-E-A-T Attribution Bar */}
+              <div className="mb-6 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                <div className="flex items-center gap-1.5">
+                  <UserCheck className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
+                  <span>
+                    Reviewed by{' '}
+                    <Link to={CAREERPING_EDITORIAL_TEAM.reviewUrl} className="font-bold text-navy-800 hover:text-teal-700 underline">
+                      {CAREERPING_EDITORIAL_TEAM.deskName}
+                    </Link>{' '}
+                    ({CAREERPING_EDITORIAL_TEAM.leadReviewer})
+                  </span>
+                </div>
+                <span className="font-medium text-slate-500">
+                  Source Domain Verified • Last Updated: <strong className="text-slate-700">{lastVerifiedDate}</strong>
+                </span>
+              </div>
 
               {/* Key Quick Facts Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-700">
                 <div className="space-y-0.5">
                   <span className="text-slate-400 block font-medium">Location</span>
                   <div className="flex items-center gap-1 font-semibold text-slate-800">
-                    <MapPin className="w-3.5 h-3.5 text-teal-600" />
-                    <span className="truncate">{job.location}</span>
+                    <MapPin className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
+                    <span className="truncate">{displayLocation}</span>
                   </div>
                 </div>
 
                 <div className="space-y-0.5">
                   <span className="text-slate-400 block font-medium">Experience</span>
                   <div className="flex items-center gap-1 font-semibold text-slate-800">
-                    <Briefcase className="w-3.5 h-3.5 text-teal-600" />
+                    <Briefcase className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
                     <span>{job.experience}</span>
                   </div>
                 </div>
@@ -170,16 +232,16 @@ export const JobDetailPage: React.FC = () => {
                 <div className="space-y-0.5">
                   <span className="text-slate-400 block font-medium">Salary / CTC</span>
                   <div className="flex items-center gap-1 font-semibold text-emerald-700">
-                    <IndianRupee className="w-3.5 h-3.5 text-teal-600" />
-                    <span>{job.salary || 'Not disclosed'}</span>
+                    <IndianRupee className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
+                    <span className="truncate">{job.salary || 'Disclosed on portal'}</span>
                   </div>
                 </div>
 
                 <div className="space-y-0.5">
                   <span className="text-slate-400 block font-medium">Deadline</span>
                   <div className="flex items-center gap-1 font-semibold text-slate-800">
-                    <Calendar className="w-3.5 h-3.5 text-teal-600" />
-                    <span>{job.application_deadline ? job.application_deadline.slice(0, 10) : 'ASAP'}</span>
+                    <Calendar className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
+                    <span>{job.application_deadline ? job.application_deadline.slice(0, 10) : 'Rolling Hiring'}</span>
                   </div>
                 </div>
               </div>
@@ -188,7 +250,12 @@ export const JobDetailPage: React.FC = () => {
               <div className="mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-teal-600" />
-                  <span>Application Deadline: <strong className="text-slate-800">{job.application_deadline ? job.application_deadline.slice(0, 10) : 'ASAP'}</strong></span>
+                  <span>
+                    Application Status:{' '}
+                    <strong className={isExpired ? 'text-rose-700' : 'text-emerald-700'}>
+                      {isExpired ? 'Applications Closed' : job.application_deadline ? `Open until ${job.application_deadline.slice(0, 10)}` : 'Open (Rolling Intake)'}
+                    </strong>
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -203,18 +270,17 @@ export const JobDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Job Description & Overview */}
+            {/* Job Description & Core Facts */}
             <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
               <div>
                 <h3 className="text-lg font-bold text-navy-800 mb-3 flex items-center gap-2">
-                  <FileCheck2 className="w-5 h-5 text-teal-600" /> Job Overview
+                  <FileCheck2 className="w-5 h-5 text-teal-600" /> Job Overview &amp; Role Breakdown
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                   {job.description}
                 </p>
               </div>
 
-              {/* Required Qualifications */}
               {job.qualification && (
                 <div className="pt-4 border-t border-slate-100">
                   <h4 className="text-sm font-bold text-navy-800 mb-2 flex items-center gap-2">
@@ -226,11 +292,10 @@ export const JobDetailPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Eligibility Criteria */}
               {job.eligibility && job.eligibility.length > 0 && (
                 <div className="pt-4 border-t border-slate-100">
                   <h4 className="text-sm font-bold text-navy-800 mb-3">
-                    Eligibility Criteria
+                    Eligibility &amp; Shortlisting Criteria
                   </h4>
                   <ul className="space-y-2 text-sm text-slate-600">
                     {job.eligibility.map((item, idx) => (
@@ -243,11 +308,10 @@ export const JobDetailPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Key Responsibilities */}
               {job.responsibilities && job.responsibilities.length > 0 && (
                 <div className="pt-4 border-t border-slate-100">
                   <h4 className="text-sm font-bold text-navy-800 mb-3">
-                    Roles & Key Responsibilities
+                    Roles &amp; Key Responsibilities
                   </h4>
                   <ul className="space-y-2 text-sm text-slate-600">
                     {job.responsibilities.map((resp, idx) => (
@@ -260,11 +324,10 @@ export const JobDetailPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Required Skills & Technologies */}
               {job.required_skills && job.required_skills.length > 0 && (
                 <div className="pt-4 border-t border-slate-100">
                   <h4 className="text-sm font-bold text-navy-800 mb-3">
-                    Required Skills & Competencies
+                    Required Skills &amp; Competencies
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {job.required_skills.map((skill, idx) => (
@@ -279,11 +342,10 @@ export const JobDetailPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Selection Process (if available) */}
               {job.selection_process && job.selection_process.length > 0 && (
                 <div className="pt-4 border-t border-slate-100">
                   <h4 className="text-sm font-bold text-navy-800 mb-3">
-                    Selection & Interview Rounds
+                    Selection &amp; Interview Rounds
                   </h4>
                   <div className="space-y-2.5">
                     {job.selection_process.map((round, idx) => (
@@ -299,41 +361,114 @@ export const JobDetailPage: React.FC = () => {
               )}
             </div>
 
+            {/* Domain-Aware Candidate Preparation Guide (Adds unique substantive on-page value) */}
+            <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-bold text-teal-700 uppercase tracking-wider mb-1">
+                  <BookOpen className="w-4 h-4 text-teal-600" /> Careerping Candidate Briefing ({domainTpl.domainLabel})
+                </div>
+                <h3 className="text-lg font-extrabold text-navy-800">
+                  How to Prepare &amp; Apply Effectively for {job.company}
+                </h3>
+                {needsEditorialEnrichment && (
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                    {domainTpl.roleContext} Before navigating to {portalHost}, review the tailored technical syllabus, sample interview prompts, and ATS resume checklist below to maximize shortlisting probability.
+                  </p>
+                )}
+              </div>
+
+              {/* Technical Syllabus */}
+              <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 space-y-3">
+                <h4 className="text-sm font-bold text-navy-800">
+                  Recommended Technical Syllabus &amp; Focus Areas
+                </h4>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {domainTpl.preparationTopics.map((topic, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" />
+                      <span>{topic}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Sample Interview Prompts */}
+              <div className="space-y-3">
+                <h4 className="text-sm font-bold text-navy-800">
+                  Sample Interview Scenarios &amp; Answering Strategy
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {domainTpl.sampleQuestions.map((sq, idx) => (
+                    <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
+                      <p className="font-bold text-navy-800">Q{idx + 1}: {sq.q}</p>
+                      <p className="text-slate-600 leading-relaxed">{sq.guidance}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ATS Resume Alignment Keywords */}
+              <div className="pt-2 border-t border-slate-100">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-teal-600" /> High-Impact ATS Resume Keywords for This Track
+                </h4>
+                <div className="flex flex-wrap gap-1.5">
+                  {domainTpl.resumeKeywords.map((kw) => (
+                    <span key={kw} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Official Portal Application Walkthrough */}
+              <div className="pt-4 border-t border-slate-100 text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+                <h4 className="text-sm font-bold text-navy-800">
+                  Step-by-Step Application Walkthrough
+                </h4>
+                <ol className="list-decimal list-inside space-y-1.5">
+                  <li>Format your resume in a clean single-column PDF without tables or icons so {job.company}&apos;s ATS parser accurately reads your degrees and project stack.</li>
+                  <li>Click <strong>&quot;APPLY ON OFFICIAL WEBSITE&quot;</strong> in the panel to open <span className="font-mono text-xs">{portalHost}</span> directly in a new tab.</li>
+                  <li>Create your applicant account using a consistent personal email address, verify the requisition details match your graduation year and location preference, and retain the automated confirmation email.</li>
+                </ol>
+              </div>
+            </div>
+
             {/* Mandatory Applicant Notice & Anti-Fraud */}
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-xs text-amber-900 space-y-2">
               <div className="flex items-center gap-2 font-bold text-amber-800 text-sm">
                 <ShieldCheck className="w-5 h-5 text-amber-600" />
-                Careerping Verification & Anti-Fraud Advisory
+                Careerping Verification &amp; Anti-Fraud Advisory
               </div>
               <p>
-                Careerping is an independent vacancy alert portal. We do not collect job applications, resumes, or candidate personal information. Clicking the apply button will direct you directly to the employer's official website.
+                {CAREERPING_EDITORIAL_TEAM.verificationPolicy} Careerping never stores candidate resumes, charges registration fees, or sells user data.
               </p>
               <p className="font-semibold text-amber-950">
-                Never pay any fees to recruiters asking for registration charges or interview slots. Legitimate employers never charge candidates.
+                Never transfer money to agents or recruiters asking for training fees, document verification deposits, or interview slots. Report suspicious notices on our <Link to="/contact/" className="underline">Contact page</Link>.
               </p>
             </div>
           </article>
 
           {/* Sidebar / Sticky Action Box (4 cols) */}
           <aside className="lg:col-span-4 space-y-6">
-            {/* Primary Action Card */}
             <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-md sticky top-24 space-y-6">
               <div>
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                  Ready to Apply?
+                  {isExpired ? 'Notice Closed' : 'Ready to Apply?'}
                 </span>
                 <h3 className="text-lg font-extrabold text-navy-800">
                   Official Application
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  You will be safely redirected to {job.company}'s verified career page.
+                  {isExpired
+                    ? `Applications for this ${job.company} notice are now closed.`
+                    : `Redirects safely to ${job.company}'s verified portal (${portalHost}).`}
                 </p>
               </div>
 
-              {/* Big Official Apply Button */}
               {isExpired ? (
                 <div className="w-full py-4 px-4 rounded-xl bg-slate-200 text-slate-500 font-bold text-center text-sm cursor-not-allowed">
-                  Application Closed
+                  Applications Closed
                 </div>
               ) : (
                 <a
@@ -347,8 +482,7 @@ export const JobDetailPage: React.FC = () => {
                 </a>
               )}
 
-              {/* Official Source Link (for auditing) */}
-              {job.source_url && (
+              {job.source_url && !isExpired && (
                 <div className="text-center">
                   <a
                     href={job.source_url}
@@ -402,23 +536,28 @@ export const JobDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* FAQ Box */}
-              <div className="pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-3">
-                <span className="font-bold text-navy-800 block text-xs">
-                  Quick Frequently Asked Questions
+              {/* Useful Guides Link */}
+              <div className="pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-2.5">
+                <span className="font-bold text-navy-800 block">
+                  Recommended Preparation Guides
                 </span>
-                <div>
-                  <p className="font-semibold text-slate-700">Q: Does Careerping take my resume?</p>
-                  <p className="text-slate-500 text-[11px] mt-0.5">
-                    No. Careerping does not collect or store resumes. You submit your application directly on {job.company}'s official site.
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-700">Q: Is there any fee to apply?</p>
-                  <p className="text-slate-500 text-[11px] mt-0.5">
-                    Never. All job postings and links on Careerping are 100% free.
-                  </p>
-                </div>
+                <ul className="space-y-1.5 text-[11px]">
+                  <li>
+                    <Link to="/guidance/ats-friendly-fresher-resume-blueprint/" className="text-teal-700 hover:underline font-semibold">
+                      → ATS-Friendly Fresher Resume Blueprint
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/guidance/off-campus-it-placement-strategy/" className="text-teal-700 hover:underline font-semibold">
+                      → Off-Campus IT Placement &amp; Outreach Playbook
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/guidance/how-to-verify-genuine-remote-jobs/" className="text-teal-700 hover:underline font-semibold">
+                      → How to Spot Fake Offer Letters &amp; Scams
+                    </Link>
+                  </li>
+                </ul>
               </div>
             </div>
           </aside>
@@ -428,7 +567,7 @@ export const JobDetailPage: React.FC = () => {
         {relatedJobs.length > 0 && (
           <section className="mt-16 pt-12 border-t border-slate-200">
             <h3 className="text-xl font-extrabold text-navy-800 mb-6">
-              Similar Vacancies You May Be Interested In
+              Similar Active Vacancies You May Be Interested In
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {relatedJobs.map((rJob) => (

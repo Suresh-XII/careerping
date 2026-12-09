@@ -1,0 +1,191 @@
+{
+  "it-software": {
+    "sectorSummary": "Indian enterprise technology engineering spans product companies, Global Capability Centers (GCCs), and tier-1 IT consultancies hiring across distributed Java/Spring Boot backends, TypeScript/React frontends, Kubernetes cloud infrastructure, and automated test engineering. Unlike generic job boards that recycle outdated agency posts, every listing on this track routes strictly to official corporate applicant tracking portals.",
+    "hiringOutlook": "Global Capability Centers across India prioritize production debugging fluency, clean modular API boundaries, automated unit/integration test coverage, and observable cloud telemetry over framework buzzwords. Candidates transitioning from campus placements or initial service-desk assignments gain strong momentum by building public repositories demonstrating database query tuning, REST pagination, containerization, and error resilience.",
+    "keyHiringHubs": "Bengaluru, Hyderabad, Pune, Chennai, Gurugram, and Noida lead active recruitment, with selective hybrid models across major tier-1 delivery campuses.",
+    "interviewProcess": "Typical hiring funnels combine an online Data Structures & Algorithms (DSA) plus SQL screening test, two technical deep-dive rounds focused on system design, debugging, and REST APIs, and a behavioral/managerial discussion.",
+    "preparationChecklist": [
+      "Maintain a single-column PDF resume highlighting measurable system outcomes, response-time reductions, and GitHub architecture notes.",
+      "Master time/space complexity tradeoffs across arrays, hash maps, trees, graphs, concurrency, and SQL indexing before online coding assessments.",
+      "Prepare clean explanations of at least two production or academic architectures including database schemas, caching choices, and failure-handling paths.",
+      "Verify batch year eligibility, relocation clauses, and official corporate ATS domains (Workday, Greenhouse, Lever, SmartRecruiters) prior to submission."
+    ],
+    "faqs": [
+      {
+        "q": "Do IT & Software corporate portals reject resumes containing visual templates?",
+        "a": "Workday, Taleo, and SuccessFactors parsers frequently misread multi-column graphics and icons, dropping contact details or key skills. Always submit a clean single-column PDF exported directly from Word, Google Docs, or LaTeX."
+      },
+      {
+        "q": "How quickly should candidates apply after a corporate engineering requisition opens?",
+        "a": "High-visibility Indian GCC requisitions often review early applicants within 72 hours. Applying through verified official links shortly after publication maximizes shortlist conversion."
+      }
+    ],
+    "recommendedGuideSlug": "off-campus-it-placement-strategy",
+    "recommendedGuideTitle": "Complete Off-Campus IT Placement Strategy in India"
+  },
+  "cybersecurity": {
+    "sectorSummary": "Cybersecurity teams across global SaaS enterprises, financial institutions, telecom Security Operations Centers (SOCs), and managed detection providers hire analysts who can correlate host, network, and cloud identity telemetry rapidly under high alert volume. Careerping verifies cybersecurity openings directly against employer portals and distinguishes genuine entry-level analyst tracks from unrealistic senior listings.",
+    "hiringOutlook": "As Reserve Bank of India (RBI) and CERT-In 6-hour incident reporting directives tighten enterprise monitoring expectations, Indian SOC operations and GRC governance teams actively recruit fresh graduates and junior analysts who demonstrate reproducible log triage skills. Practical command-line investigation ability cleanly outweighs theoretical certificate hoarding during live technical rounds.",
+    "keyHiringHubs": "Bengaluru, Hyderabad, Pune, Ahmedabad, and Chennai host major 24x7 global SOC delivery centers, alongside remote-hybrid risk governance roles.",
+    "interviewProcess": "Screening commonly assesses TCP/IP packet fundamentals, Windows Security Event IDs (4624/4688/4720), Splunk SPL or Microsoft Sentinel KQL queries, phishing email header analysis, and scenario-based incident containment exercises.",
+    "preparationChecklist": [
+      "Document real hands-on lab telemetry work using Wireshark, Wazuh/Elastic SIEM, or TryHackMe/LetsDefend SOC triage alerts on your resume.",
+      "Practice diagnosing DNS tunneling, suspicious PowerShell command lines, and credential dumping tactics mapped to MITRE ATT&CK stages.",
+      "Understand SPF, DKIM, and DMARC header validation rules along with OWASP Top 10 web exploit remediation techniques.",
+      "Confirm rotational shift expectations (including 24x7 night shifts in Tier-1 SOC centers) before interviewing."
+    ],
+    "faqs": [
+      {
+        "q": "Are expensive vendor certifications mandatory for a fresher SOC Analyst L1 role in India?",
+        "a": "No. While foundational certs such as CompTIA Security+, SC-900, or BTLO showcase initiative, Indian SOC hiring panels prioritize strong TCP/IP fluency, Windows/Linux log analysis, and clear false-positive triage methodology."
+      },
+      {
+        "q": "What should candidates ask during the HR round for a 24x7 Security Operations role?",
+        "a": "Clarify shift rotation cadence, night-shift allowances, escalation tiers between L1/L2 engineers, and funded internal upskilling or certification reimbursement paths."
+      }
+    ],
+    "recommendedGuideSlug": "soc-analyst-career-roadmap-india",
+    "recommendedGuideTitle": "SOC Analyst Career Roadmap in India (L1 to L2)"
+  },
+  "freshers": {
+    "sectorSummary": "Entry-level graduate hiring across Indian software services, product startups, and infrastructure delivery teams evaluates core computer science foundations rather than niche framework buzzwords. Careerping filters out bogus walk-in consultancies and highlights genuine campus/off-campus graduate trainee intakes open to B.E./B.Tech, BCA, B.Sc, MCA, and M.Tech cohorts.",
+    "hiringOutlook": "Off-campus fresher recruitment across India increasingly blends national qualifier aptitude/coding drives with domain-specific role assignments in cloud infrastructure, enterprise automation, and application support. Candidates who document authentic academic projects cleanly and avoid unverified paid training traps secure steady interview pipelines.",
+    "keyHiringHubs": "Pan-India intake across Bengaluru, Chennai, Hyderabad, Pune, Mysuru, Bhubaneswar, Kolkata, and NCR training campuses.",
+    "interviewProcess": "Most fresher evaluations run through structured national cognitive/coding assessments (covering quantitative aptitude, pseudo-code tracing, SQL queries, and two medium programming tasks) followed by foundational CS and project interviews.",
+    "preparationChecklist": [
+      "Verify zero standing academic arrears and keep official semester mark sheets, consolidated transcripts, and provisional degree letters accessible.",
+      "Build fluency in at least one primary language (Java, Python, or C++) alongside DBMS normalization, OOP principles, and OS process concepts.",
+      "Format your resume using clean typography and verbatim keyword alignment from our Fresher ATS Resume Blueprint so automated screeners score your profile accurately.",
+      "Monitor official employer email domains closely after test registration and beware of impersonators requesting security deposits."
+    ],
+    "faqs": [
+      {
+        "q": "Do fresher roles strictly enforce minimum 60% or 6.0 CGPA across 10th, 12th, and graduation?",
+        "a": "Large IT services drives frequently enforce uniform 60% cutoffs, while many product startups and specialty engineering divisions prioritize coding test performance over school marks. Always verify cutoff notes directly inside the employer requisition."
+      },
+      {
+        "q": "Can BCA and B.Sc Computer Science graduates apply to software trainee postings?",
+        "a": "Yes. Major consultancies and infrastructure divisions hire BCA/B.Sc graduates into dedicated graduate trainee and technical operations cohorts alongside B.Tech intakes."
+      }
+    ],
+    "recommendedGuideSlug": "ats-friendly-fresher-resume-blueprint",
+    "recommendedGuideTitle": "ATS-Friendly Fresher Resume Blueprint & Word Checklists"
+  },
+  "internships": {
+    "sectorSummary": "Paid engineering, cybersecurity, and technical support internships give pre-final and final-year university students mentored exposure to production release cycles, version control workflows, and telemetry tooling—frequently leading to full-time Pre-Placement Offers (PPOs). Careerping excludes unpaid exploitative schemes and lists verified corporate university-recruiting portals.",
+    "hiringOutlook": "Global product organizations and India R&D centers open summer and six-month co-op internship requisitions six to twelve months ahead of start dates. Preparing clean data structures implementations alongside strong Operating Systems, DBMS, and debugging narratives gives undergraduate and master's applicants a decisive edge in university-recruiting funnels.",
+    "keyHiringHubs": "Bengaluru, Hyderabad, Pune, Chennai, and Gurugram R&D campuses host 2-month summer cohorts and 6-month final-semester co-op internships.",
+    "interviewProcess": "Recruiters review clean academic resumes first, then assign timed coding challenges or domain triage scenarios followed by 1–2 project walkthrough and CS fundamentals interviews with engineering mentors.",
+    "preparationChecklist": [
+      "Confirm whether your expected graduation month matches the employer's exact cohort window (for example Summer 2027 vs immediate 6-month availability).",
+      "Highlight 1–2 substantive GitHub projects with concise architecture summaries, automated unit tests, and reproducible README documentation.",
+      "Revise Operating Systems, Computer Networks, SQL joins, and clean modular coding without relying on copy-pasted boilerplate.",
+      "Apply immediately after corporate university portals open—high-demand cohorts close once target applicant caps are reached."
+    ],
+    "faqs": [
+      {
+        "q": "Can I apply for an internship that states a specific graduation year if mine differs?",
+        "a": "University recruiting bots automatically filter out graduation dates outside the stated cohort window because headcount budgets tie directly to FTE conversion cycles. Focus on openings aligned with your exact degree completion semester."
+      },
+      {
+        "q": "Do corporate student internships require an official No Objection Certificate (NOC) from college?",
+        "a": "Six-month final-semester internships typically require a signed NOC from your Training & Placement Officer, whereas two-month summer break internships usually do not."
+      }
+    ],
+    "recommendedGuideSlug": "off-campus-it-placement-strategy",
+    "recommendedGuideTitle": "Off-Campus Tech Strategy & Referral Outreach Guide"
+  },
+  "government-jobs": {
+    "sectorSummary": "Public-sector scientific and technical recruitments across national research bodies and e-governance agencies deliver high career stability, structured pay commissions, and large-scale societal engineering impact. Careerping indexes announcements sourced exclusively from authentic .gov.in and .nic.in recruitment portals.",
+    "hiringOutlook": "National agencies including ISRO ICRB, DRDO RAC, and NIC STQC maintain strict, transparent merit selection workflows combining standardized Computer Science written assessments or GATE scores with rigorous board interviews testing core systems rigor. Consistent revision of previous years' ISRO Scientist/Engineer 'SC' objective papers alongside clean theoretical proofs offers the highest scoring return.",
+    "keyHiringHubs": "Bengaluru, Sriharikota, New Delhi, Hyderabad, Pune, and Chandigarh national laboratories and scientific centers.",
+    "interviewProcess": "Selections prioritize objective GATE-CS syllabus examinations or valid GATE scorecards followed by expert scientific board interviews checking theoretical precision in TOC, Compilers, Operating Systems, COA, and Networks.",
+    "preparationChecklist": [
+      "Focus preparation strictly on standard textbook fundamentals across OS, Computer Architecture, Compilers, Databases, Algorithms, and Discrete Mathematics.",
+      "Check exact category age limits, minimum 65% / 6.84 CGPA equivalence conversions, and cutoff dates stated in the official PDF notification.",
+      "Submit online applications well ahead of the final deadline hour to avoid national portal congestion and retain hard copies of fee receipts and admit cards."
+    ],
+    "faqs": [
+      {
+        "q": "Does Careerping collect exam registration fees or process applications for government vacancies?",
+        "a": "Never. Official examination fees are paid solely inside verified .gov.in or .nic.in recruitment portals via official treasury/payment gateways."
+      },
+      {
+        "q": "How important are standard GATE Computer Science textbooks for ISRO and NIC interviews?",
+        "a": "Extremely important. Scientific selection panels frequently present foundational derivations in paging, CPU pipelining, normal forms, and discrete probability directly from standard academic texts."
+      }
+    ],
+    "recommendedGuideSlug": "isro-drdo-nic-cs-exam-preparation",
+    "recommendedGuideTitle": "ISRO, DRDO & NIC Computer Science Exam Preparation Guide"
+  },
+  "work-from-home": {
+    "sectorSummary": "Genuine distributed and remote technical teams hire experienced developers, cloud support engineers, and security analysts capable of clear asynchronous written documentation and reliable remote production troubleshooting. Because 'Work From Home' is heavily targeted by recruitment fraudsters, Careerping applies strict domain authentication before publishing any remote notice.",
+    "hiringOutlook": "Legitimate Indian remote and hybrid-flexible employers prioritize autonomous engineers who document architecture decisions clearly in Slack/Notion, produce self-contained GitHub pull requests, and diagnose live cloud latency issues independently without constant supervision. Candidates applying to distributed teams should showcase structured communication samples alongside verified technical troubleshooting labs.",
+    "keyHiringHubs": "Pan-India remote eligibility (usually requiring reliable fiber broadband, clean quiet workspaces, and IST or global overlap windows).",
+    "interviewProcess": "Remote hiring focuses heavily on asynchronous take-home debugging assessments, live screen-sharing troubleshooting exercises, clear Git pull-request etiquette, and security compliance.",
+    "preparationChecklist": [
+      "Never pay upfront laptop deposits, software license charges, or verification fees—legitimate remote employers ship corporate hardware at zero cost to hires.",
+      "Inspect interviewer email domains carefully via SPF/WHOIS verification using our Remote Job Verification Checklist before sharing personal tax documents.",
+      "Demonstrate independent remote ownership: clear ticketing notes, SLA discipline, and strong written engineering specs."
+    ],
+    "faqs": [
+      {
+        "q": "How can I quickly spot a fake Work-From-Home offer letter in India?",
+        "a": "Watch for recruiters using @gmail.com domains, Telegram-only interviews, guaranteed income promises without technical screening, or any request to transfer a refundable equipment deposit."
+      },
+      {
+        "q": "Do verified remote employers still require PAN, Aadhaar, and bank verification?",
+        "a": "Yes, but strictly AFTER a legitimate multi-round technical interview and official written offer issued over a verified corporate HR onboarding system."
+      }
+    ],
+    "recommendedGuideSlug": "how-to-verify-genuine-remote-jobs",
+    "recommendedGuideTitle": "How to Verify Genuine Remote Jobs & Spot Fake Offer Letters"
+  },
+  "banking-finance": {
+    "sectorSummary": "Private banks, global investment technology centers, and UPI payment infrastructure operators recruit network security engineers, core transaction developers, and site reliability teams focused on zero-downtime ledgers and strict Reserve Bank of India (RBI) plus PCI-DSS cybersecurity compliance.",
+    "hiringOutlook": "With rising transaction concurrency across India's real-time banking corridors, financial GCCs place heavy emphasis on fault-tolerant active-active failover design, HSM encryption standards, zero-trust internal network zoning, and auditable change-management discipline. Applicants who understand payment message schemas, disaster recovery objectives, and CERT-In regulatory reporting norms advance rapidly across technical screening panels.",
+    "keyHiringHubs": "Mumbai, Bengaluru, Hyderabad, Pune, and Chennai FinTech & Global Banking GCC hubs.",
+    "interviewProcess": "Interviews evaluate high-availability networking (BGP, firewalls, IPsec), ACID transactional databases, audit trail integrity, API security (OAuth2, mTLS), and incident response readiness under regulatory reporting timelines.",
+    "preparationChecklist": [
+      "Review financial payment message security, strict input validation, encryption at rest/transit, and CERT-In 6-hour incident reporting requirements.",
+      "Practice designing idempotent API endpoints and concurrency-safe database transactions without race conditions.",
+      "Highlight audit readiness, change-management discipline, and compliance awareness (ISO 27001, SOC 2, PCI-DSS) on your technical resume."
+    ],
+    "faqs": [
+      {
+        "q": "What regulatory knowledge helps candidates stand out in FinTech & Banking IT interviews?",
+        "a": "Familiarity with RBI cybersecurity guidelines, PCI-DSS cardholder data protection controls, ISO 27001 controls, and CERT-In reporting SLAs makes a major impression."
+      },
+      {
+        "q": "Do banking IT hubs accept freshers with cybersecurity or networking backgrounds?",
+        "a": "Yes. Both private banking tech divisions and global investment GCCs hire entry-level analysts into network security monitoring, IAM operations, and GRC compliance fellowships."
+      }
+    ],
+    "recommendedGuideSlug": "cybersecurity-grc-analyst-interview-guide",
+    "recommendedGuideTitle": "Cybersecurity GRC & Banking Compliance Interview Guide"
+  },
+  "core-engineering": {
+    "sectorSummary": "Embedded firmware teams, enterprise storage engineering labs, semiconductor verification divisions, and automotive systems employers evaluate deep systems knowledge across C/C++, Linux kernel telemetry, serial hardware protocols, and reproducible root-cause debugging rather than consumer web frameworks.",
+    "hiringOutlook": "Global enterprise storage vendors, hardware supportability labs, and automotive electronics centers in India face steady demand for engineers fluent in operating system internals, network storage protocols, hardware diagnostic bundles, and structured customer escalation triage. Candidates moving from electronics labs or Linux administration roles succeed quickly when they combine clean C debugging skills with reproducible telemetry analysis, PCIe/NVMe storage comprehension, and firmware regression isolation. Employers in this vertical typically weigh hands-on systems debugging exercises and architecture discussions more heavily than competitive algorithmic puzzles alone.",
+    "keyHiringHubs": "Bengaluru, Pune, Hyderabad, and Chennai hardware-software R&D and enterprise systems support centers.",
+    "interviewProcess": "Technical evaluations focus on C memory layout, volatile/interrupt behavior, pointer arithmetic, Linux process/storage diagnostics, UART/SPI/I2C/CAN protocol analysis, and reproducing real customer escalation logs.",
+    "preparationChecklist": [
+      "Review C memory segments (stack, heap, BSS, data), bitwise operations, volatile/const qualifiers, and race-free ISR handling.",
+      "Master Linux troubleshooting utilities (dmesg, strace, lsof, iostat, tcpdump, journalctl) and enterprise storage or kernel log analysis.",
+      "Prepare concrete narratives detailing how you diagnosed hardware-software interface bugs using oscilloscopes, logic analyzers, or diagnostic bundles.",
+      "Keep clean technical documentation samples ready showing how you isolate hardware defects versus driver or OS regressions."
+    ],
+    "faqs": [
+      {
+        "q": "What skills separate strong Supportability & Core Systems candidates from average applicants?",
+        "a": "Deep confidence debugging real Linux system dumps, isolating storage/network latency bottlenecks using CLI diagnostics, and explaining OS memory or protocol behavior without guesswork."
+      },
+      {
+        "q": "Are CSE graduates eligible for Core Systems and Supportability Engineering roles alongside ECE?",
+        "a": "Yes. Roles involving Linux kernel/storage supportability, enterprise systems escalation, and embedded middleware actively welcome both CSE/IT and ECE graduates with strong systems fundamentals."
+      }
+    ],
+    "recommendedGuideSlug": "off-campus-it-placement-strategy",
+    "recommendedGuideTitle": "Technical Systems & Off-Campus Interview Strategy"
+  }
+}

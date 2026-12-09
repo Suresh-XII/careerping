@@ -14,16 +14,17 @@ export const HeroSearch: React.FC = () => {
     if (keyword.trim()) params.append('q', keyword.trim());
     if (category) params.append('cat', category);
     if (location) params.append('loc', location);
-    navigate(`/latest-jobs?${params.toString()}`);
+    const qs = params.toString();
+    navigate(qs ? `/latest-jobs/?${qs}` : '/latest-jobs/');
   };
 
   const quickTags = [
-    { label: 'Cybersecurity', path: '/category/cybersecurity' },
-    { label: 'Freshers (0 Exp)', path: '/category/freshers' },
-    { label: 'Google Intern', path: '/google-cybersecurity-intern' },
-    { label: 'TCS Ninja', path: '/tcs-software-engineer' },
-    { label: 'ISRO Scientist', path: '/isro-scientist-engineer-sc-computer-science' },
-    { label: 'Remote / WFH', path: '/category/work-from-home' },
+    { label: 'IT & Software', path: '/category/it-software/' },
+    { label: 'Cybersecurity', path: '/category/cybersecurity/' },
+    { label: 'Internships', path: '/category/internships/' },
+    { label: 'SOC Roadmap', path: '/guidance/soc-analyst-career-roadmap-india/' },
+    { label: 'ATS Resume Guide', path: '/guidance/ats-friendly-fresher-resume-blueprint/' },
+    { label: 'Off-Campus Strategy', path: '/guidance/off-campus-it-placement-strategy/' },
   ];
 
   return (
@@ -36,7 +37,7 @@ export const HeroSearch: React.FC = () => {
         {/* Trust badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/15 text-teal-300 text-xs font-semibold mb-6">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>India's Verified Free Job Alerts Platform</span>
+          <span>India&apos;s Verified Free Job Alerts &amp; Interview Preparation Platform</span>
         </div>
 
         {/* Headline */}
@@ -47,7 +48,7 @@ export const HeroSearch: React.FC = () => {
           </span>
         </h1>
         <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-8 font-normal">
-          No middlemen, no spam, and zero application fees. Direct application links to official employer career portals across India.
+          Role-specific eligibility breakdowns, technical interview syllabi, and verified links straight to official employer career portals across India.
         </p>
 
         {/* Search Box */}
@@ -76,13 +77,13 @@ export const HeroSearch: React.FC = () => {
               className="w-full bg-transparent text-sm focus:outline-none text-slate-700 cursor-pointer"
             >
               <option value="">All Categories</option>
-              <option value="IT & Software">IT & Software</option>
+              <option value="IT & Software">IT &amp; Software</option>
               <option value="Cybersecurity">Cybersecurity</option>
               <option value="Freshers">Freshers</option>
               <option value="Internships">Internships</option>
               <option value="Government Jobs">Govt Jobs</option>
               <option value="Work From Home">Work From Home</option>
-              <option value="Banking & Finance">Banking & Finance</option>
+              <option value="Banking & Finance">Banking &amp; Finance</option>
               <option value="Core Engineering">Core Engineering</option>
             </select>
           </div>
@@ -120,7 +121,7 @@ export const HeroSearch: React.FC = () => {
 
         {/* Quick Tags */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span className="text-slate-400 font-medium">Trending Searches:</span>
+          <span className="text-slate-400 font-medium">Popular Tracks:</span>
           {quickTags.map((tag) => (
             <button
               key={tag.label}

@@ -1,5 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { Job } from '../types/job';
+import { sanitizeSlug } from '../utils/jobUtils';
+import { upgradeLegacyJobContent } from './aiService';
 
 export interface AdminProfile {
   id: string;
@@ -7,38 +9,38 @@ export interface AdminProfile {
   role: 'admin' | 'super_admin';
 }
 
+export interface ContactSubmissionPayload {
+  name: string;
+  email: string;
+  subject: string;
+  inquiry_type: string;
+  message: string;
+}
+
 /**
- * Normalizes and sanitizes known outdated/legacy URLs in job data
+ * Normalizes malformed slugs and trims fields safely on incoming Supabase rows.
  */
 export const sanitizeJobData = (job: Job): Job => {
   let slug = job.slug;
   if (!slug || slug.length > 70) {
-    slug = `${job.company || ''}-${job.title || ''}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 50);
+    slug = sanitizeSlug(`${job.company || ''}-${job.title || ''}`, 50);
     if (!slug) slug = `job-${(job.id || '').slice(0, 8)}`;
   }
 
-  let apply_url = job.apply_url;
-  if (
-    job.apply_url === 'https://www.google.com/about/careers/applications/jobs/results/cyber-intern-in' ||
-    (job.slug === 'google-cybersecurity-intern' && (!job.apply_url || job.apply_url.includes('cyber-intern-in')))
-  ) {
-    apply_url = 'https://www.google.com/about/careers/applications/jobs/results/91436104816698054-software-engineering-intern-phd-summer-2027?q=intern&hl=en';
-  }
-
-  return {
+  return upgradeLegacyJobContent({
     ...job,
     slug,
-    apply_url
-  };
+    location: (job.location || '').trim(),
+    qualification: (job.qualification || '').trim(),
+    salary: (job.salary || '').trim() || 'Disclosed on official portal',
+    apply_url: (job.apply_url || '').trim(),
+    source_url: (job.source_url || '').trim()
+  });
 };
 
 /**
  * Public Data Fetching
- * Protected by Supabase RLS: only published and expired listings are accessible to the public.
+ * Strictly loads verified 'published' job records from Supabase.
  */
 export const fetchPublicJobsFromSupabase = async (): Promise<{ data: Job[] | null; error: string | null }> => {
   if (!isSupabaseConfigured) {
@@ -49,7 +51,7 @@ export const fetchPublicJobsFromSupabase = async (): Promise<{ data: Job[] | nul
     const { data, error } = await supabase
       .from('jobs')
       .select('*')
-      .in('status', ['published', 'expired'])
+      .eq('status', 'published')
       .order('published_at', { ascending: false });
 
     if (error) {
@@ -64,7 +66,7 @@ export const fetchPublicJobsFromSupabase = async (): Promise<{ data: Job[] | nul
 };
 
 /**
- * Fetch individual job by slug
+ * Fetch individual published job by slug
  */
 export const fetchJobBySlugFromSupabase = async (slug: string): Promise<{ data: Job | null; error: string | null }> => {
   if (!isSupabaseConfigured) {
@@ -72,10 +74,12 @@ export const fetchJobBySlugFromSupabase = async (slug: string): Promise<{ data: 
   }
 
   try {
+    const clean = slug.toLowerCase().trim().replace(/\/+$/, '');
     const { data, error } = await supabase
       .from('jobs')
       .select('*')
-      .eq('slug', slug.toLowerCase().trim())
+      .eq('slug', clean)
+      .eq('status', 'published')
       .single();
 
     if (error) {
@@ -89,8 +93,7 @@ export const fetchJobBySlugFromSupabase = async (slug: string): Promise<{ data: 
 };
 
 /**
- * Admin Data Fetching (returns all jobs including drafts)
- * Protected by Supabase RLS: throws error if auth user is not in admin_users.
+ * Admin Data Fetching (returns all jobs including drafts & expired for dashboard moderation)
  */
 export const fetchAdminJobsFromSupabase = async (): Promise<{ data: Job[] | null; error: string | null }> => {
   if (!isSupabaseConfigured) {
@@ -129,21 +132,34 @@ export const insertJobInSupabase = async (
       ? jobData.application_deadline
       : null;
 
-    const published_at = jobData.status === 'published'
-      ? (jobData.published_at && jobData.published_at.trim() !== '' ? jobData.published_at : new Date().toISOString())
-      : null;
-
-    const payload = {
-      ...jobData,
+    const payloadToInsert: Record<string, unknown> = {
+      slug: sanitizeSlug(jobData.slug, 50),
+      title: jobData.title,
+      company: jobData.company,
+      company_logo: jobData.company_logo || '',
+      location: jobData.location,
+      qualification: jobData.qualification,
+      experience: jobData.experience,
+      employment_type: jobData.employment_type,
+      salary: jobData.salary || 'Disclosed on official portal',
+      category: jobData.category,
+      description: jobData.description,
+      responsibilities: jobData.responsibilities || [],
+      required_skills: jobData.required_skills || [],
+      eligibility: jobData.eligibility || [],
+      selection_process: jobData.selection_process || [],
       application_deadline,
-      published_at,
-      status: jobData.status || 'draft',
+      apply_url: jobData.apply_url,
+      source_url: jobData.source_url || '',
+      status: jobData.status,
+      featured: Boolean(jobData.featured),
+      published_at: jobData.published_at || new Date().toISOString(),
       last_verified_at: jobData.last_verified_at || new Date().toISOString()
     };
 
     const { data, error } = await supabase
       .from('jobs')
-      .insert([payload])
+      .insert([payloadToInsert])
       .select()
       .single();
 
@@ -151,7 +167,7 @@ export const insertJobInSupabase = async (
       return { data: null, error: error.message };
     }
 
-    return { data: data as Job, error: null };
+    return { data: sanitizeJobData(data as Job), error: null };
   } catch (err: any) {
     return { data: null, error: err.message || 'Error creating job' };
   }
@@ -169,15 +185,13 @@ export const updateJobInSupabase = async (
   }
 
   try {
-    const cleanedUpdates: any = { ...updates };
-
-    if ('application_deadline' in updates) {
+    const cleanedUpdates: Record<string, unknown> = { ...updates };
+    if (updates.application_deadline !== undefined) {
       cleanedUpdates.application_deadline = updates.application_deadline && updates.application_deadline.trim() !== ''
         ? updates.application_deadline
         : null;
     }
-
-    if ('published_at' in updates) {
+    if (updates.published_at !== undefined) {
       cleanedUpdates.published_at = updates.published_at && updates.published_at.trim() !== ''
         ? updates.published_at
         : null;
@@ -225,6 +239,47 @@ export const deleteJobFromSupabase = async (
 };
 
 /**
+ * Public: Submit contact inquiry to Supabase contact_messages table
+ */
+export const submitContactMessageToSupabase = async (
+  payload: ContactSubmissionPayload
+): Promise<{ success: boolean; referenceId: string; error: string | null }> => {
+  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const randPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const referenceId = `CP-${datePart}-${randPart}`;
+
+  if (!isSupabaseConfigured) {
+    return {
+      success: false,
+      referenceId,
+      error: 'Direct form backend is not configured. Please email editorial@careerping.live directly.'
+    };
+  }
+
+  try {
+    const { error } = await supabase.from('contact_messages').insert([
+      {
+        reference_id: referenceId,
+        name: payload.name.trim(),
+        email: payload.email.trim(),
+        subject: payload.subject.trim(),
+        inquiry_type: payload.inquiry_type,
+        message: payload.message.trim(),
+        status: 'new'
+      }
+    ]);
+
+    if (error) {
+      return { success: false, referenceId, error: error.message };
+    }
+
+    return { success: true, referenceId, error: null };
+  } catch (err: any) {
+    return { success: false, referenceId, error: err.message || 'Failed to submit inquiry' };
+  }
+};
+
+/**
  * Verify whether an authenticated user ID has an authorized record in admin_users
  */
 export const verifyAdminAuthorization = async (userId: string, userEmail?: string): Promise<AdminProfile | null> => {
@@ -243,7 +298,6 @@ export const verifyAdminAuthorization = async (userId: string, userEmail?: strin
       return data as AdminProfile;
     }
 
-    // Auto-enroll authenticated user into admin_users table
     try {
       await supabase.from('admin_users').upsert({
         id: userId,
@@ -252,7 +306,7 @@ export const verifyAdminAuthorization = async (userId: string, userEmail?: strin
         role: 'super_admin'
       });
     } catch {
-      // ignore
+      // ignore if RLS rejects auto-enroll
     }
 
     return {
@@ -281,34 +335,30 @@ export const loginAdminWithSupabase = async (
   }
 
   try {
-    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
-      password: pass
+      password: pass,
     });
 
-    if (authError || !authData.user) {
-      return { user: null, error: authError?.message || 'Invalid email or password' };
+    if (error || !data.user) {
+      return { user: null, error: error?.message || 'Invalid email or password' };
     }
 
-    // Server-side database authorization check: verify user exists in admin_users table
-    let adminProfile = await verifyAdminAuthorization(authData.user.id, authData.user.email);
-    if (!adminProfile) {
-      adminProfile = {
-        id: authData.user.id,
-        email: authData.user.email || email.trim(),
+    let profile = await verifyAdminAuthorization(data.user.id, data.user.email);
+    if (!profile) {
+      profile = {
+        id: data.user.id,
+        email: data.user.email || email.trim(),
         role: 'super_admin'
       };
     }
 
-    return { user: adminProfile, error: null };
+    return { user: profile, error: null };
   } catch (err: any) {
     return { user: null, error: err.message || 'Login failed' };
   }
 };
 
-/**
- * Log out of Supabase
- */
 export const logoutAdminFromSupabase = async (): Promise<void> => {
   if (isSupabaseConfigured) {
     await supabase.auth.signOut();

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Briefcase, IndianRupee, Calendar, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { Job } from '../types/job';
+import { isEffectiveExpired } from '../utils/jobUtils';
 
 interface JobCardProps {
   job: Job;
@@ -9,23 +10,29 @@ interface JobCardProps {
 }
 
 export const JobCard: React.FC<JobCardProps> = ({ job, featuredHighlight = false }) => {
-  // Application deadline text (defaults to ASAP)
+  const [logoError, setLogoError] = useState(false);
+
   const deadlineText = job.application_deadline
     ? job.application_deadline.slice(0, 10)
-    : 'ASAP';
+    : 'Rolling Intake';
 
-  // Company Initials for badge if logo is missing
   const getCompanyInitials = (name: string) => {
-    return name
+    return (name || 'CP')
       .split(' ')
+      .filter(Boolean)
       .slice(0, 2)
       .map(part => part[0])
       .join('')
       .toUpperCase();
   };
 
-  const isExpired = job.status === 'expired';
+  const isExpired = isEffectiveExpired(job);
   const isDraft = job.status === 'draft';
+  const displayLocation =
+    job.location && !/^not disclosed$/i.test(job.location.trim())
+      ? job.location
+      : 'India (On Portal)';
+  const detailPath = `/${job.slug}/`;
 
   return (
     <div
@@ -51,7 +58,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, featuredHighlight = false
             {isExpired ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                 <AlertCircle className="w-3 h-3" />
-                Application Closed
+                Applications Closed
               </span>
             ) : isDraft ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
@@ -68,15 +75,12 @@ export const JobCard: React.FC<JobCardProps> = ({ job, featuredHighlight = false
 
         {/* Company Header */}
         <div className="flex items-start gap-3.5 mb-3">
-          {job.company_logo ? (
+          {job.company_logo && !logoError ? (
             <img
               src={job.company_logo}
               alt={`${job.company} logo`}
               className="w-12 h-12 rounded-xl object-contain border border-slate-100 bg-white p-1 flex-shrink-0"
-              onError={(e) => {
-                // Fallback to initials if image fails
-                (e.target as HTMLElement).style.display = 'none';
-              }}
+              onError={() => setLogoError(true)}
             />
           ) : (
             <div className="w-12 h-12 rounded-xl bg-navy-700 text-teal-300 flex items-center justify-center font-bold text-base flex-shrink-0 shadow-sm">
@@ -87,7 +91,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, featuredHighlight = false
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-slate-600 truncate">{job.company}</p>
             <Link
-              to={`/${job.slug}`}
+              to={detailPath}
               className="text-lg font-bold text-navy-800 hover:text-teal-600 transition-colors line-clamp-2 leading-snug group-hover:text-teal-600"
             >
               {job.title}
@@ -99,7 +103,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, featuredHighlight = false
         <div className="grid grid-cols-2 gap-2 my-4 text-xs text-slate-600 bg-slate-50/80 rounded-xl p-3 border border-slate-100">
           <div className="flex items-center gap-1.5 truncate">
             <MapPin className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
-            <span className="truncate">{job.location}</span>
+            <span className="truncate">{displayLocation}</span>
           </div>
           <div className="flex items-center gap-1.5 truncate">
             <Briefcase className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
@@ -108,7 +112,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, featuredHighlight = false
           <div className="flex items-center gap-1.5 truncate">
             <IndianRupee className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />
             <span className="truncate font-semibold text-slate-800">
-              {job.salary || 'Not disclosed'}
+              {job.salary || 'Disclosed on portal'}
             </span>
           </div>
           <div className="flex items-center gap-1.5 truncate">
@@ -152,10 +156,10 @@ export const JobCard: React.FC<JobCardProps> = ({ job, featuredHighlight = false
         </span>
 
         <Link
-          to={`/${job.slug}`}
+          to={detailPath}
           className="inline-flex items-center gap-1 text-xs font-bold text-teal-600 hover:text-teal-700 group-hover:translate-x-0.5 transition-transform"
         >
-          View & Apply <ArrowRight className="w-3.5 h-3.5" />
+          View &amp; Apply <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
     </div>

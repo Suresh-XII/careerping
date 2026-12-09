@@ -1,4 +1,7 @@
 User-agent: *
+Disallow: /admin
+Disallow: /admin-audit.json
+Disallow: /latest-jobs?*
 Allow: /
 
 Sitemap: https://careerping.live/sitemap.xml

@@ -1,13 +1,18 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ExternalLink } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
+import legalContent from '../data/legalAndTrustContent.json';
 
 export const PrivacyPolicyPage: React.FC = () => {
+  const { privacyPolicy } = legalContent;
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <SEOHead
-        title="Privacy Policy - Careerping"
-        description="Careerping privacy policy detailing zero candidate data collection and visitor privacy rights."
-        canonicalPath="/privacy-policy"
+        title={privacyPolicy.title}
+        description={privacyPolicy.description}
+        canonicalPath="/privacy-policy/"
       />
 
       <div className="text-center mb-10">
@@ -15,36 +20,47 @@ export const PrivacyPolicyPage: React.FC = () => {
           Privacy Policy
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Effective Date: November 14, 2026
+          Effective Date: {privacyPolicy.effectiveDate}
         </p>
       </div>
 
       <div className="bg-white p-6 sm:p-8 rounded-2xl border border-surface-border shadow-sm space-y-6 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-navy-800">1. Information We Do NOT Collect</h2>
-          <p>
-            Careerping is designed with a strict privacy-first architecture. <strong>We do not collect candidate resumes, curriculum vitae, telephone numbers, Aadhaar numbers, educational marks, or employment histories.</strong>
-          </p>
-        </section>
+        {privacyPolicy.sections.map((sec) => (
+          <section key={sec.heading} className="space-y-2.5">
+            <h2 className="text-base font-bold text-navy-800">{sec.heading}</h2>
+            {sec.paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
+            {'links' in sec && Array.isArray(sec.links) && sec.links.length > 0 && (
+              <ul className="pt-1 space-y-1.5 list-disc list-inside text-teal-700 font-semibold">
+                {sec.links.map((lnk) => (
+                  <li key={lnk.url}>
+                    <a
+                      href={lnk.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-teal-900 inline-flex items-center gap-1"
+                    >
+                      {lnk.label} <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
 
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-navy-800">2. Cookies and Analytics</h2>
+        <section className="pt-4 border-t border-slate-100 space-y-2">
+          <h2 className="text-base font-bold text-navy-800">6. Privacy &amp; Consent Contact</h2>
           <p>
-            Careerping may use minimal, privacy-friendly server logs or local browser cache to preserve your search preferences. We do not sell, trade, or monetize visitor data to third-party ad brokers.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-navy-800">3. Outbound Links to Third-Party Career Portals</h2>
-          <p>
-            When you click "APPLY ON OFFICIAL WEBSITE", you leave Careerping and land on the employer's portal. Please review the destination company's respective privacy policy regarding how they store your resume and application data.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-navy-800">4. Contacting Us</h2>
-          <p>
-            For questions about this policy, please reach out via our official contact page.
+            For data access, correction, or privacy inquiries, email{' '}
+            <a href="mailto:editorial@careerping.live" className="text-teal-700 font-semibold underline">
+              editorial@careerping.live
+            </a>{' '}
+            or submit a request via our{' '}
+            <Link to="/contact/" className="text-teal-700 font-semibold underline">
+              Contact &amp; Verification Support page
+            </Link>.
           </p>
         </section>
       </div>

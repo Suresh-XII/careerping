@@ -1,30 +1,28 @@
 import React, { useEffect } from 'react';
 import { Job } from '../types/job';
+import { CUSTOM_DOMAIN, isEffectiveExpired, normalizeCanonicalUrl } from '../utils/jobUtils';
 
 interface SEOHeadProps {
   title: string;
   description: string;
   canonicalPath?: string;
-  job?: Job; // If provided and active, injects JobPosting schema
-  noIndex?: boolean; // Security: hides private admin/sensitive routes from all crawlers
+  job?: Job;
+  noIndex?: boolean;
+  jsonLd?: Record<string, unknown>[];
 }
-
-// Configurable root domain. Defaults to custom domain careerping.live
-const CUSTOM_DOMAIN = 'https://careerping.live';
 
 export const SEOHead: React.FC<SEOHeadProps> = ({
   title,
   description,
-  canonicalPath = '',
+  canonicalPath = '/',
   job,
   noIndex = false,
+  jsonLd = [],
 }) => {
   useEffect(() => {
-    // 1. Update Document Title
-    const fullTitle = `${title} | Careerping`;
+    const fullTitle = title.includes('Careerping') ? title : `${title} | Careerping`;
     document.title = fullTitle;
 
-    // 2. Helper to set or create meta tag
     const setMetaTag = (attribute: string, name: string, content: string) => {
       let element = document.querySelector(`meta[${attribute}="${name}"]`) as HTMLMetaElement;
       if (!element) {
@@ -35,39 +33,44 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       element.setAttribute('content', content);
     };
 
-    // 3. Update Standard Meta Tags
+    const canonicalUrl = normalizeCanonicalUrl(canonicalPath);
+
     setMetaTag('name', 'description', description);
     setMetaTag('name', 'robots', noIndex ? 'noindex, nofollow, noarchive, nosnippet' : 'index, follow');
     setMetaTag('property', 'og:title', fullTitle);
     setMetaTag('property', 'og:description', description);
-    setMetaTag('property', 'og:type', job ? 'article' : 'website');
-
-    const canonicalUrl = `${CUSTOM_DOMAIN}${canonicalPath.startsWith('/') ? canonicalPath : '/' + canonicalPath}`;
+    setMetaTag('property', 'og:type', job || jsonLd.some(s => s['@type'] === 'Article') ? 'article' : 'website');
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', fullTitle);
     setMetaTag('name', 'twitter:description', description);
 
-    // 4. Update Canonical Link tag
     let linkCanonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
     if (!linkCanonical) {
       linkCanonical = document.createElement('link');
       linkCanonical.setAttribute('rel', 'canonical');
       document.head.appendChild(linkCanonical);
     }
-    linkCanonical.setAttribute('href', canonicalUrl);
-
-    // 5. Inject JobPosting JSON-LD ONLY on published and non-expired job pages!
-    const SCRIPT_ID = 'careerping-jobposting-schema';
-    const existingScript = document.getElementById(SCRIPT_ID);
-    if (existingScript) {
-      existingScript.remove();
+    if (noIndex) {
+      linkCanonical.remove();
+    } else {
+      linkCanonical.setAttribute('href', canonicalUrl);
     }
 
-    if (job && job.status === 'published') {
+    // Remove previous dynamic schema tags
+    const JOB_SCRIPT_ID = 'careerping-jobposting-schema';
+    const EXTRA_SCRIPT_CLASS = 'careerping-dynamic-schema';
+    document.getElementById(JOB_SCRIPT_ID)?.remove();
+    document.querySelectorAll(`script.${EXTRA_SCRIPT_CLASS}`).forEach(el => el.remove());
+
+    if (job && job.status === 'published' && !isEffectiveExpired(job) && !noIndex) {
       const validThroughDate = job.application_deadline
-        ? new Date(job.application_deadline).toISOString()
-        : new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString();
+        ? new Date(
+            /^\d{4}-\d{2}-\d{2}$/.test(job.application_deadline)
+              ? `${job.application_deadline}T23:59:59Z`
+              : job.application_deadline
+          ).toISOString()
+        : new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString();
 
       const schema = {
         '@context': 'https://schema.org',
@@ -87,7 +90,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
           'address': {
             '@type': 'PostalAddress',
             'addressCountry': 'IN',
-            'addressLocality': job.location,
+            'addressLocality': job.location || 'India',
           }
         },
         'directApply': true,
@@ -95,20 +98,27 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       };
 
       const scriptElement = document.createElement('script');
-      scriptElement.id = SCRIPT_ID;
+      scriptElement.id = JOB_SCRIPT_ID;
       scriptElement.type = 'application/ld+json';
       scriptElement.text = JSON.stringify(schema);
       document.head.appendChild(scriptElement);
     }
 
+    if (!noIndex && jsonLd.length > 0) {
+      jsonLd.forEach((schemaObj) => {
+        const el = document.createElement('script');
+        el.className = EXTRA_SCRIPT_CLASS;
+        el.type = 'application/ld+json';
+        el.text = JSON.stringify(schemaObj);
+        document.head.appendChild(el);
+      });
+    }
+
     return () => {
-      // Cleanup script on unmount
-      const scriptToRemove = document.getElementById(SCRIPT_ID);
-      if (scriptToRemove) {
-        scriptToRemove.remove();
-      }
+      document.getElementById(JOB_SCRIPT_ID)?.remove();
+      document.querySelectorAll(`script.${EXTRA_SCRIPT_CLASS}`).forEach(el => el.remove());
     };
-  }, [title, description, canonicalPath, job]);
+  }, [title, description, canonicalPath, job, noIndex, jsonLd]);
 
   return null;
 };

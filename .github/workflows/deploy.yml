@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  schedule:
+    # Daily sync at 02:00 UTC (07:30 IST) to refresh static SEO HTML & sitemap with Supabase
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,12 +29,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm'
 
       - name: Install Dependencies
         run: npm install
 
       - name: Build Application & Pre-Render Static SEO Pages
         run: npm run build
+        env:
+          VITE_SITE_URL: https://careerping.live
+          VITE_BASE_PATH: '/'
+          VITE_SUPABASE_URL: https://eetrrqefgsadllvjzrpf.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_cMH-R82iQUwAHKlOlOGHGQ_lViYjgXh
+
+      - name: Run Test Suite
+        run: npm test
         env:
           VITE_SITE_URL: https://careerping.live
           VITE_BASE_PATH: '/'
